@@ -8,7 +8,7 @@ import * as SecureStore from 'expo-secure-store';
 const STORAGE_KEY = 'api_env';
 
 export const LOCAL_URL = process.env.EXPO_PUBLIC_API_URL_LOCAL ?? 'http://192.168.1.12:8000';
-export const PROD_URL = process.env.EXPO_PUBLIC_API_URL_PROD ?? 'https://astro-api.clement-silvestre.com';
+export const PROD_URL = process.env.EXPO_PUBLIC_API_URL_PROD ?? 'https://api.lunestia.app';
 
 type ApiEnv = 'local' | 'prod';
 

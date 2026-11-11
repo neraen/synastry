@@ -147,7 +147,7 @@ export default {
 
     // Extra configuration
     extra: {
-      apiUrl: process.env.EXPO_PUBLIC_API_URL_PROD || 'https://astro-api.clement-silvestre.com',
+      apiUrl: process.env.EXPO_PUBLIC_API_URL_PROD || 'https://api.lunestia.app',
       eas: {
         projectId: '8968e738-730c-4db7-b676-9749546b6740',
       },
