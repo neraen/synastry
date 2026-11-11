@@ -1,6 +1,6 @@
 # Lunestia — préparation Coolify
 
-Branche de migration basée sur `6809e887` (`feat/rectification`), correspondant aux 253 fichiers applicatifs comparés à la sauvegarde OVH du 3 novembre 2026. Ne pas remplacer cette source par main avant réconciliation des branches.
+La configuration initiale provenait de `6809e887` (`feat/rectification`), correspondant à la sauvegarde OVH du 3 novembre 2026. Depuis le 11 novembre, elle est intégrée à `main`, avec les correctifs pré-beta et « Ton Ciel ». La base restaurée doit recevoir les migrations ajoutées depuis cette sauvegarde avant de démarrer le nouveau code. Les anciennes tables de rectification peuvent rester présentes ; ne pas utiliser `doctrine:schema:update --force` pour les supprimer.
 
 ## Configuration de la ressource
 
@@ -29,3 +29,27 @@ Le cache stateful du scheduler source doit être examiné avant activation : il 
 ## Déploiements futurs
 
 Une pipeline séparée reste à préparer après validation de la migration. Les changements de schéma nécessitent une sauvegarde et une stratégie de compatibilité avant remplacement du code. Cette branche n'installe aucun webhook ni déclenchement automatique sur OVH.
+
+### API `unhealthy` après un changement de code
+
+Consulter les **logs du conteneur API**, pas uniquement ceux du build Coolify. Le contrôle de démarrage refuse volontairement une base incomplète. Les logs CLI indiquent la migration ou la colonne manquante ; le point HTTP `/healthz` conserve une réponse générique sans détail interne.
+
+1. Sauvegarder la base et vérifier la sauvegarde.
+2. Examiner le SQL des migrations en attente et leur compatibilité avec les données existantes.
+3. Exécuter les migrations validées dans un conteneur ponctuel utilisant **la nouvelle image**, le réseau de données et les mêmes montages privés. Remplacer l'entrypoint par `php` : l'entrypoint habituel exige déjà que les migrations soient appliquées. Faire d'abord un `--dry-run`.
+4. Relancer le déploiement Coolify, puis vérifier les healthchecks API/web et les routes publiques. Conserver le réglage du worker ; son activation est une opération distincte.
+
+Exemple pour la migration additive « Ton Ciel » (remplacer `IMAGE` par l'image exacte du déploiement) :
+
+```sh
+docker run --rm --network coolify \
+  --mount type=bind,src=/data/lunestia/runtime.env,dst=/var/www/.env.local,readonly \
+  --mount type=bind,src=/data/lunestia/jwt,dst=/var/www/config/jwt,readonly \
+  --entrypoint php IMAGE \
+  bin/console doctrine:migrations:execute 'DoctrineMigrations\Version20261111000001' \
+  --up --dry-run --no-interaction --env=prod
+```
+
+Après validation et sauvegarde, retirer `--dry-run`. Ne pas rejouer une migration déjà appliquée. Ne pas contourner le healthcheck ni lancer automatiquement toutes les migrations à chaque redémarrage.
+
+Incident du 11 novembre 2026 : `Version20261111000001` manquait dans la base Coolify. Après sauvegarde, son application a ajouté `birth_profile.sky_discovered` et `birth_profile.constellation_name`, puis permis le démarrage de PHP-FPM.
