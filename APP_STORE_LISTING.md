@@ -49,7 +49,7 @@ TON CIEL DE NAISSANCE
 LA CHASSE AUX ASTRES
 • Dix astres sont cachés dans ton ciel. À toi de les retrouver.
 • Chaque astre trouvé te dit où il brillait et quelle étoile veillait sur lui.
-• Un indice si tu sèches : le ciel tourne vers le prochain.
+• Un repère doré te guide vers chacun, ou cherche par toi-même.
 
 TA CONSTELLATION
 • Une fois les dix astres trouvés, ils se relient à leurs étoiles gardiennes.
@@ -118,7 +118,7 @@ YOUR BIRTH SKY
 THE PLANET HUNT
 • Ten planets are hidden in your sky. Find them.
 • Each one tells you where it was shining and which star was watching over it.
-• Stuck? A hint turns the sky toward the next one.
+• A golden marker guides you to each one, or search on your own.
 
 YOUR CONSTELLATION
 • Once all ten are found, they link up with their guardian stars.
@@ -190,7 +190,7 @@ HOW TO SEE IT
 
 - Sign in with "Sign in with Apple" (the app has no email/password sign-in).
 - Complete the short onboarding: enter any birth date, time and city.
-- The app opens on the first tab (moon icon). Drag to look around the sky and tap the golden glows. Use the "A hint" button to be guided to the next one.
+- The app opens on the first tab (moon icon). Tap "Start the hunt": a golden marker points to each hidden planet; tap its glow to reveal it, then "Next planet". You can also drag to look around freely.
 - After the tenth, tap "Reveal my constellation", then name it.
 - "Create my poster" in the bottom panel opens the shareable poster.
 - "A sky for two": first add a person in the compatibility tab (heart icon; any name, birth date and city), then come back to the first tab and invite them into the sky.

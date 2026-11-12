@@ -28,8 +28,8 @@ const HIT_RADIUS = 34;
 const UNDERFOOT_DIM = 0.55;
 /** Subdivisions d'un trait de constellation (arc de grand cercle). */
 const ARC_STEPS = 12;
-/** Cosinus de 4° : en dessous de cet écart, deux astres partagent leur étiquette. */
-const CLOSE_COS = Math.cos((4 * Math.PI) / 180);
+/** Cosinus de 7° : en dessous de cet écart, deux astres partagent leur étiquette. */
+const CLOSE_COS = Math.cos((7 * Math.PI) / 180);
 const EMPTY: number[] = [];
 
 export type SkyCanvasHandle = {
@@ -49,6 +49,8 @@ type Props = {
     /** Avancement du tracé de la constellation, 0 → 1 */
     reveal: SharedValue<number>;
     onTapPlanet: (index: number) => void;
+    /** Astre mis en avant : cerclé s'il est à l'écran, sinon une flèche indique où tourner le regard */
+    targetIndex?: number | null;
     /** Ciel à deux : astres d'une autre personne superposés à cette voûte */
     companion?: Companion | null;
     /** Masque les noms d'astres (quand une carte recouvre le ciel) */
@@ -72,7 +74,7 @@ function strokePaint(color: string, width: number, blur = 0) {
 }
 
 export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
-    { model, width, height, discoveredMask, initialAzimuth = 180, initialAltitude = 32, reveal, onTapPlanet, companion, hideLabels }, ref,
+    { model, width, height, discoveredMask, initialAzimuth = 180, initialAltitude = 32, reveal, onTapPlanet, targetIndex = null, companion, hideLabels }, ref,
 ) {
     const cx = width / 2;
     const cy = height / 2;
@@ -95,6 +97,7 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
             hidden: fillPaint(colors.sky.hidden, 9),
             horizon: strokePaint(colors.sky.horizon, 1.2),
             horizonGlow: strokePaint(colors.sky.horizon, 7, 8),
+            guide: strokePaint(colors.sky.hidden, 3),
             line: strokePaint(colors.sky.constellation, 1.6),
             lineGlow: strokePaint(colors.sky.constellation, 5, 6),
             duoLine: strokePaint(colors.sky.companion, 1.4),
@@ -106,6 +109,7 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
     }, [model]);
 
     const { t } = useTranslation();
+    const target = targetIndex ?? -1;
     const { faintFlat, brightFlat, planetFlat, constellationFlat } = model;
 
     // Ciel à deux : tableaux à plat pour le worklet (vides en solo).
@@ -130,7 +134,7 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
             const q = model.planets[j].vec;
             if (p.vec[0] * q[0] + p.vec[1] * q[1] + p.vec[2] * q[2] > CLOSE_COS) stacked++;
         }
-        return 14 + stacked * 15;
+        return 14 + stacked * 16;
     }), [model]);
     const bounds = useMemo(() => Skia.XYWHRect(0, 0, width, height), [width, height]);
 
@@ -314,6 +318,33 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
                 const breath = 0.5 + 0.5 * Math.sin(t * 1.3 + i * 1.9);
                 paints.hidden.setAlphaf(0.1 + 0.2 * breath);
                 canvas.drawCircle(px, py, (9 + 5 * breath) * zoom, paints.hidden);
+            }
+        }
+
+        // Astre visé : un anneau s'il est en vue, sinon un chevron au bord, du côté où regarder.
+        if (target >= 0) {
+            const x = planetFlat[target * 3], y = planetFlat[target * 3 + 1], z = planetFlat[target * 3 + 2];
+            const right = x * cz - y * sz;
+            const up = -x * sa * sz - y * sa * cz + z * ca;
+            const depth = x * ca * sz + y * ca * cz + z * sa;
+            const k = s / (1 + Math.max(depth, -0.9));
+            const px = cx + right * k;
+            const py = cy - up * k;
+            const pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+            const inView = depth > -0.3 && px > 34 && px < width - 34 && py > height * 0.13 && py < height * 0.64;
+            if (inView) {
+                paints.guide.setAlphaf(0.45 + 0.4 * pulse);
+                canvas.drawCircle(px, py, (19 + 5 * pulse) * zoom, paints.guide);
+            } else {
+                const n = Math.sqrt(right * right + up * up) || 1;
+                const dx = right / n, dy = -up / n;
+                // Le chevron glisse sur une ellipse au-dessus du panneau bas.
+                const gx = cx + dx * (width / 2 - 34);
+                const gy = height * 0.39 + dy * height * 0.25;
+                const reach = 13 + 4 * pulse;
+                paints.guide.setAlphaf(0.6 + 0.4 * pulse);
+                canvas.drawLine(gx + dx * reach, gy + dy * reach, gx - dx * 7 - dy * 13, gy - dy * 7 + dx * 13, paints.guide);
+                canvas.drawLine(gx + dx * reach, gy + dy * reach, gx - dx * 7 + dy * 13, gy - dy * 7 - dx * 13, paints.guide);
             }
         }
 

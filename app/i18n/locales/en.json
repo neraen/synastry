@@ -597,10 +597,9 @@
     "duoTitle": "Sky for two · {{name}}",
     "planetIn": "{{planet}} in {{sign}}",
     "guardian": "Guardian star: {{star}}",
-    "huntBody": "Ten planets are hiding in the sky you were born under. Drag to look around and tap the golden glows.",
+    "huntBody": "Ten planets are hiding in the sky you were born under. Let the golden marker guide you, or drag to search on your own.",
     "noTimeNote": " Without your birth time, this is the sky at 10 pm that evening.",
     "doneBody": "Your constellation is drawn. Take a walk through your sky.",
-    "hintButton": "A hint",
     "revealButton": "Reveal my constellation",
     "posterButton": "Create my poster",
     "duoButton": "A sky for two",
@@ -645,6 +644,70 @@
     "whereSky": "In the sky {{dir}}, {{alt}}° above the horizon.",
     "whereHorizon": "Right on the horizon, {{dir}}.",
     "whereJustBelow": "Just below the horizon, {{dir}}.",
-    "whereBelow": "On the other side of the Earth, {{dir}}, {{alt}}° below the horizon."
+    "whereBelow": "On the other side of the Earth, {{dir}}, {{alt}}° below the horizon.",
+    "navCount": "Planet {{n}} of {{total}}",
+    "prev": "Previous planet",
+    "next": "Next planet",
+    "closeCard": "Close the card",
+    "toFind": "{{planet}} · to find",
+    "findHint": "Follow the golden marker, then tap the glow to reveal it.",
+    "nextButton": "Next planet",
+    "exploreButton": "Explore my planets",
+    "light": {
+      "day": "Daytime",
+      "twilight": "Twilight",
+      "night": "Night"
+    },
+    "phases": [
+      "New moon",
+      "Waxing crescent",
+      "First quarter",
+      "Waxing gibbous moon",
+      "Full moon",
+      "Waning gibbous moon",
+      "Last quarter",
+      "Waning crescent"
+    ],
+    "sunFact": {
+      "day": "It was daytime: the Sun was up at the moment you were born.",
+      "twilight": "It was twilight: the Sun had just crossed the horizon.",
+      "night": "It was night at the moment you were born."
+    },
+    "moonFact": "{{phase}}, {{percent}}% lit.",
+    "factVisible": "Above the horizon in a night sky: it could be seen with the naked eye.",
+    "factDaylight": "Above the horizon, but drowned in daylight.",
+    "factTelescope": "Too far for the naked eye: it takes a telescope to spot it.",
+    "signLineM": "In {{sign}}, it shows up {{style}}.",
+    "signLineF": "In {{sign}}, it shows up {{style}}.",
+    "meaning": {
+      "Sun": "Your Sun is what makes you shine: your drive, what you are here to express.",
+      "Moon": "Your Moon is your inner world: your emotions, what makes you feel safe.",
+      "Mercury": "Your Mercury is how you think, learn and speak.",
+      "Venus": "Your Venus is how you love and what you find beautiful.",
+      "Mars": "Your Mars is your energy: how you act, want and fight.",
+      "Jupiter": "Your Jupiter is where you think big: your confidence, your luck.",
+      "Saturn": "Your Saturn is what you build slowly: your standards, your backbone.",
+      "Uranus": "Your Uranus is your independent streak, what pushes you to do things differently.",
+      "Neptune": "Your Neptune is your imagination: your dreams, your intuition.",
+      "Pluto": "Your Pluto is your power to transform, what reinvents itself in you."
+    },
+    "signStyle": {
+      "aries": "with drive and candour",
+      "taurus": "with calm and steadiness",
+      "gemini": "with curiosity and lightness",
+      "cancer": "with sensitivity and reserve",
+      "leo": "with warmth and flair",
+      "virgo": "with precision and modesty",
+      "libra": "with tact and a sense of harmony",
+      "scorpio": "with intensity and depth",
+      "sagittarius": "with enthusiasm and a taste for wide horizons",
+      "capricorn": "with seriousness and stamina",
+      "aquarius": "with freedom and originality",
+      "pisces": "with gentleness and imagination"
+    },
+    "startButton": "Start the hunt",
+    "summaryNone": "{{light}} · {{phase}} · all ten planets below the horizon",
+    "summary_one": "{{light}} · {{phase}} · 1 planet above the horizon",
+    "summary_other": "{{light}} · {{phase}} · {{count}} planets above the horizon"
   }
 }

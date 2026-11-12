@@ -13,6 +13,8 @@ import {
     type SkCanvas, type SkFont, type SkPaint, type SkPicture, type SkTypeface,
 } from '@shopify/react-native-skia';
 
+import { Platform } from 'react-native';
+
 import i18n from '@/i18n';
 import { colors } from '@/theme';
 import { emblemPoints } from './emblem-geometry';
@@ -56,7 +58,8 @@ function stroke(color: string, width: number, alpha = 1, blur = 0): SkPaint {
 /** Police au rendu sous-pixel : sans cela, l'espacement des petites lettres est irrégulier. */
 function makeFont(typeface: SkTypeface, size: number): SkFont {
     const font = Skia.Font(typeface, size);
-    font.setSubpixel(true);
+    // Le module natif lit ce booléen comme un nombre (il plante sur `true`) ; CanvasKit, sur le web, veut un booléen.
+    (font.setSubpixel as unknown as (on: boolean | number) => void)(Platform.OS === 'web' ? true : 1);
     font.setLinearMetrics(true);
     return font;
 }

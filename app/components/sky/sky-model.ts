@@ -17,6 +17,8 @@ const DEG = Math.PI / 180;
 const OBLIQUITY = 23.4393 * DEG;
 /** Jusqu'à cette magnitude, une étoile reçoit un halo et scintille. */
 const GLOW_MAG = 3.2;
+/** Deux astres plus proches que cet écart partagent la même étoile gardienne. */
+const GROUP_COS = Math.cos(9 * DEG);
 
 export type Vec3 = [number, number, number];
 
@@ -257,40 +259,61 @@ function placePlanets(
         if (gap > widest) { widest = gap; start = i; }
     });
     const sorted = [...byLon.slice(start), ...byLon.slice(0, start)];
-    const taken = new Set<string>();
-    const byKey = new Map<PlanetKey, SkyPlanet>();
-
-    for (const key of sorted) {
+    // Astres voisins (moins de GROUP_GAP° d'écart) : un seul groupe, une seule étoile
+    // gardienne. Sans cela, un amas de planètes hérisse la figure de traits.
+    const placed = sorted.map((key) => {
         const { lon, lat = 0 } = positions[key];
         const eq = eclipticToEquatorial(lon, lat);
-        const vec = equatorialToLocal(eq.ra, eq.dec, lst, latitude);
+        return { key, lon, lat, vec: equatorialToLocal(eq.ra, eq.dec, lst, latitude) };
+    });
+    const groups: (typeof placed)[] = [];
+    placed.forEach((p, i) => {
+        const prev = placed[i - 1];
+        if (prev && dot(prev.vec, p.vec) > GROUP_COS) groups[groups.length - 1].push(p);
+        else groups.push([p]);
+    });
 
-        // Étoile gardienne : l'étoile brillante libre la plus proche, hors de la
-        // bande écliptique immédiate pour que la figure prenne du relief.
+    const taken = new Set<string>();
+    const byKey = new Map<PlanetKey, SkyPlanet>();
+    /** Astre d'où part la branche vers l'étoile gardienne de son groupe */
+    const anchors = new Set<PlanetKey>();
+
+    for (const group of groups) {
+        const sum: Vec3 = [0, 0, 0];
+        group.forEach((p) => { sum[0] += p.vec[0]; sum[1] += p.vec[1]; sum[2] += p.vec[2]; });
+
+        // Étoile gardienne : l'étoile brillante libre la plus proche du groupe, hors de
+        // la bande écliptique immédiate pour que la figure prenne du relief.
         let guardian = brightStars[0];
-        let best = -2;
+        let best = -Infinity;
         for (const s of brightStars) {
             if (taken.has(s.name) || Math.abs(s.eclLat) < 4) continue;
-            const d = dot(vec, s.vec);
+            const d = dot(sum, s.vec);
             if (d > best) { best = d; guardian = s; }
         }
         taken.add(guardian.name);
 
-        const def = PLANETS.find((p) => p.key === key);
-        byKey.set(key, {
-            index: PLANET_KEYS.indexOf(key),
-            key,
-            name: t(`planets.${key}`, { defaultValue: def?.name ?? key }),
-            glyph: def?.glyph ?? '•',
-            color: colors.sky.planets[key],
-            vec,
-            eclLon: lon,
-            eclLat: lat,
-            altitude: altitudeOf(vec),
-            azimuth: azimuthOf(vec),
-            signName: signName(lon, t),
-            guardian,
-        });
+        let anchor = group[0];
+        group.forEach((p) => { if (dot(p.vec, guardian.vec) > dot(anchor.vec, guardian.vec)) anchor = p; });
+        anchors.add(anchor.key);
+
+        for (const { key, lon, lat, vec } of group) {
+            const def = PLANETS.find((p) => p.key === key);
+            byKey.set(key, {
+                index: PLANET_KEYS.indexOf(key),
+                key,
+                name: t(`planets.${key}`, { defaultValue: def?.name ?? key }),
+                glyph: def?.glyph ?? '•',
+                color: colors.sky.planets[key],
+                vec,
+                eclLon: lon,
+                eclLat: lat,
+                altitude: altitudeOf(vec),
+                azimuth: azimuthOf(vec),
+                signName: signName(lon, t),
+                guardian,
+            });
+        }
     }
 
     const planets = PLANET_KEYS.map((k) => byKey.get(k) as SkyPlanet);
@@ -298,13 +321,19 @@ function placePlanets(
     planets.forEach((p) => planetFlat.push(p.vec[0], p.vec[1], p.vec[2]));
 
     const constellation: ConstellationNode[] = [];
+    // La ligne suit les astres le long de l'écliptique ; à chaque groupe, elle fait
+    // un aller-retour vers son étoile gardienne (une branche, comme sur une carte du ciel).
     for (const key of sorted) {
         const p = byKey.get(key) as SkyPlanet;
-        constellation.push({ kind: 'planet', vec: p.vec, eclLon: p.eclLon, eclLat: p.eclLat, color: p.color });
-        constellation.push({
-            kind: 'star', vec: p.guardian.vec, eclLon: p.guardian.eclLon, eclLat: p.guardian.eclLat,
-            color: colors.sky.starWhite,
-        });
+        const node: ConstellationNode = { kind: 'planet', vec: p.vec, eclLon: p.eclLon, eclLat: p.eclLat, color: p.color };
+        constellation.push(node);
+        if (anchors.has(key)) {
+            constellation.push({
+                kind: 'star', vec: p.guardian.vec, eclLon: p.guardian.eclLon, eclLat: p.guardian.eclLat,
+                color: colors.sky.starWhite,
+            });
+            constellation.push(node);
+        }
     }
     const constellationFlat: number[] = [];
     constellation.forEach((n) => constellationFlat.push(n.vec[0], n.vec[1], n.vec[2]));
@@ -374,6 +403,57 @@ export function meetingLabel(m: Meeting): string {
         their: i18n.t(FEMININE.includes(m.theirs.key) ? 'sky.theirF' : 'sky.theirM'),
         theirs: m.theirs.name,
     });
+}
+
+// ─── Faits du ciel ─────────────────────────────────────────────────────────────
+
+const NAKED_EYE: PlanetKey[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+
+/** 'day' : Soleil levé ; 'twilight' : moins de 6° sous l'horizon ; 'night' au-delà. */
+export function skyLight(model: SkyModel): 'day' | 'twilight' | 'night' {
+    const sun = model.planets[0].altitude;
+    return sun >= 0 ? 'day' : sun >= -6 ? 'twilight' : 'night';
+}
+
+/** Phase de la Lune à la naissance : nom et part éclairée (0 à 100). */
+export function moonPhase(model: SkyModel): { name: string; percent: number } {
+    const elongation = (((model.planets[1].eclLon - model.planets[0].eclLon) % 360) + 360) % 360;
+    const names = i18n.t('sky.phases', { returnObjects: true }) as string[];
+    return {
+        name: names[Math.round(elongation / 45) % 8],
+        percent: Math.round(((1 - Math.cos(elongation * DEG)) / 2) * 100),
+    };
+}
+
+/** « Nuit · Lune gibbeuse croissante · 6 astres au-dessus de l'horizon » */
+export function skySummary(model: SkyModel): string {
+    const count = model.planets.filter((p) => p.altitude > 0).length;
+    return i18n.t(count === 0 ? 'sky.summaryNone' : 'sky.summary', {
+        light: i18n.t(`sky.light.${skyLight(model)}`),
+        phase: moonPhase(model).name,
+        count,
+    });
+}
+
+/** Ce que l'astre représente, coloré par son signe. */
+export function meaningSentence(p: SkyPlanet): string {
+    const sign = SIGNS[Math.floor((((p.eclLon % 360) + 360) % 360) / 30)];
+    const style = i18n.t(`sky.signStyle.${sign.id}`);
+    const line = i18n.t(FEMININE.includes(p.key) ? 'sky.signLineF' : 'sky.signLineM', { sign: p.signName, style });
+    return `${i18n.t(`sky.meaning.${p.key}`)} ${line}`;
+}
+
+/** Un fait d'observation sur l'astre ce jour-là (vide si rien de notable). */
+export function planetFact(model: SkyModel, p: SkyPlanet): string {
+    const light = skyLight(model);
+    if (p.key === 'Sun') return i18n.t(`sky.sunFact.${light}`);
+    if (p.key === 'Moon') {
+        const phase = moonPhase(model);
+        return i18n.t('sky.moonFact', { phase: phase.name, percent: phase.percent });
+    }
+    if (!NAKED_EYE.includes(p.key)) return i18n.t('sky.factTelescope');
+    if (p.altitude <= 0) return '';
+    return i18n.t(light === 'night' ? 'sky.factVisible' : 'sky.factDaylight');
 }
 
 // ─── Phrases ───────────────────────────────────────────────────────────────────

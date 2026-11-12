@@ -23,7 +23,7 @@ import { SkyCanvas, type SkyCanvasHandle } from '@/components/sky/SkyCanvas';
 import { ConstellationEmblem } from '@/components/sky/ConstellationEmblem';
 import { SkyPosterSheet } from '@/components/sky/SkyPosterSheet';
 import {
-    buildCompanion, buildSkyModel, meetingLabel, whereSentence,
+    buildCompanion, buildSkyModel, meaningSentence, meetingLabel, planetFact, skySummary, whereSentence,
     type Companion, type Meeting, type PlanetKey, type SkyBirth,
 } from '@/components/sky/sky-model';
 
@@ -98,6 +98,7 @@ export function SkyExperience({
     const found = model.planets.filter((_, i) => (discovered >> i) & 1).length;
     const allFound = found === total;
     const planet = selected !== null ? model.planets[selected] : null;
+    const planetFound = selected !== null && ((discovered >> selected) & 1) === 1;
 
     const onTapPlanet = (index: number) => {
         if (phase === 'revealing') return;
@@ -112,9 +113,24 @@ export function SkyExperience({
         setSelected(index);
     };
 
-    const giveHint = () => {
-        const next = model.planets.find((_, i) => !((discovered >> i) & 1));
-        if (next) canvasRef.current?.lookAt(next.azimuth, next.altitude);
+    /** Tourne le ciel vers un astre et ouvre sa fiche. */
+    const goTo = (index: number) => {
+        const target = model.planets[index];
+        setSelected(index);
+        Haptics.selectionAsync();
+        canvasRef.current?.lookAt(target.azimuth, target.altitude, 1100);
+    };
+
+    const step = (direction: 1 | -1) => {
+        goTo(((selected ?? (direction > 0 ? -1 : 0)) + direction + total) % total);
+    };
+
+    /** Prochain astre encore caché, en partant de celui affiché. */
+    const goToNextHidden = () => {
+        for (let offset = 1; offset <= total; offset++) {
+            const index = ((selected ?? -1) + offset + total) % total;
+            if (!((discovered >> index) & 1)) { goTo(index); return; }
+        }
     };
 
     const startReveal = () => {
@@ -194,6 +210,7 @@ export function SkyExperience({
                 companion={duo}
                 hideLabels={phase === 'naming' || posterOpen}
                 onTapPlanet={onTapPlanet}
+                targetIndex={(phase === 'hunt' || phase === 'done') && !posterOpen ? selected : null}
             />
 
             {/* En-tête */}
@@ -206,6 +223,7 @@ export function SkyExperience({
                 <View pointerEvents="none" style={styles.headerText}>
                     <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>{duo ? t('sky.duoTitle', { name: duo.name }) : name.trim() && phase === 'done' ? name.trim() : t('sky.title')}</Text>
                     <Text style={styles.subtitle}>{subtitle}</Text>
+                    {!duo && <Text style={styles.summary}>{skySummary(model)}</Text>}
                 </View>
                 <View pointerEvents="none" style={styles.counter}>
                     <Text style={styles.counterText}>{found}/{total}</Text>
@@ -217,15 +235,51 @@ export function SkyExperience({
                 <View pointerEvents="box-none" style={[styles.bottom, { bottom }]}>
                     <GlassCard opacity="medium" radius="xl" padding="lg">
                         {planet ? (
-                            <View style={styles.row}>
-                                <View style={[styles.glyphDot, { backgroundColor: planet.color }]}>
-                                    <Text style={styles.glyph}>{planet.glyph}</Text>
+                            <View>
+                                <View style={styles.nav}>
+                                    <Pressable onPress={() => step(-1)} hitSlop={10} style={styles.navButton}
+                                        accessibilityRole="button" accessibilityLabel={t('sky.prev')}>
+                                        <Feather name="chevron-left" size={20} color={colors.onSurface} />
+                                    </Pressable>
+                                    <Text style={styles.navCount}>{t('sky.navCount', { n: planet.index + 1, total })}</Text>
+                                    <Pressable onPress={() => step(1)} hitSlop={10} style={styles.navButton}
+                                        accessibilityRole="button" accessibilityLabel={t('sky.next')}>
+                                        <Feather name="chevron-right" size={20} color={colors.onSurface} />
+                                    </Pressable>
+                                    <View style={styles.flex} />
+                                    <Pressable onPress={() => setSelected(null)} hitSlop={10} style={styles.navButton}
+                                        accessibilityRole="button" accessibilityLabel={t('sky.closeCard')}>
+                                        <Feather name="x" size={18} color={colors.onSurfaceMuted} />
+                                    </Pressable>
                                 </View>
-                                <View style={styles.flex}>
-                                    <Text style={styles.cardTitle}>{t('sky.planetIn', { planet: planet.name, sign: planet.signName })}</Text>
-                                    <Text style={styles.cardBody}>{whereSentence(planet)}</Text>
-                                    <Text style={styles.cardMeta}>{t('sky.guardian', { star: planet.guardian.name })}</Text>
-                                </View>
+                                {planetFound ? (
+                                    <View style={styles.details}>
+                                        <View style={styles.row}>
+                                            <View style={[styles.glyphDot, { backgroundColor: planet.color }]}>
+                                                <Text style={styles.glyph}>{planet.glyph}</Text>
+                                            </View>
+                                            <View style={styles.flex}>
+                                                <Text style={styles.cardTitle}>{t('sky.planetIn', { planet: planet.name, sign: planet.signName })}</Text>
+                                                <Text style={styles.cardMeta}>{t('sky.guardian', { star: planet.guardian.name })}</Text>
+                                            </View>
+                                        </View>
+                                        <Text style={styles.cardBody}>{meaningSentence(planet)}</Text>
+                                        <Text style={styles.cardNote}>
+                                            {[whereSentence(planet), planetFact(model, planet)].filter(Boolean).join(' ')}
+                                        </Text>
+                                    </View>
+                                ) : (
+                                    <View style={styles.row}>
+                                        <View style={[styles.glyphDot, styles.glyphHidden]}>
+                                            <Text style={styles.glyph}>?</Text>
+                                        </View>
+                                        <View style={styles.flex}>
+                                            <Text style={styles.cardTitle}>{t('sky.toFind', { planet: planet.name })}</Text>
+                                            <Text style={styles.cardBody}>{whereSentence(planet)}</Text>
+                                            <Text style={styles.cardNote}>{t('sky.findHint')}</Text>
+                                        </View>
+                                    </View>
+                                )}
                             </View>
                         ) : duo ? (
                             <View>
@@ -292,9 +346,12 @@ export function SkyExperience({
                         {phase === 'done' && !planet && !duo && !picking && (
                             <View style={styles.actions}>
                                 <GoldButton label={t('sky.posterButton')} onPress={() => setPosterOpen(true)} size="md" />
-                                {partners && loadPartner && (
-                                    <GhostButton label={t('sky.duoButton')} onPress={() => setPicking(true)} size="sm" />
-                                )}
+                                <View style={styles.actionsRow}>
+                                    <GhostButton label={t('sky.exploreButton')} onPress={() => goTo(0)} size="sm" />
+                                    {partners && loadPartner && (
+                                        <GhostButton label={t('sky.duoButton')} onPress={() => setPicking(true)} size="sm" />
+                                    )}
+                                </View>
                             </View>
                         )}
                         {phase === 'done' && !planet && (duo || picking) && (
@@ -302,11 +359,18 @@ export function SkyExperience({
                                 <GhostButton label={t('sky.backButton')} onPress={leaveDuo} size="sm" />
                             </View>
                         )}
-                        {phase === 'hunt' && (
+                        {phase === 'hunt' && allFound && (
                             <View style={styles.actions}>
-                                {allFound
-                                    ? <GoldButton label={t('sky.revealButton')} onPress={startReveal} size="md" />
-                                    : <GhostButton label={t('sky.hintButton')} onPress={giveHint} size="sm" />}
+                                <GoldButton label={t('sky.revealButton')} onPress={startReveal} size="md" />
+                            </View>
+                        )}
+                        {phase === 'hunt' && !allFound && (!planet || planetFound) && (
+                            <View style={styles.actions}>
+                                <GoldButton
+                                    label={t(found === 0 && !planet ? 'sky.startButton' : 'sky.nextButton')}
+                                    onPress={goToNextHidden}
+                                    size="md"
+                                />
                             </View>
                         )}
                     </GlassCard>
@@ -435,6 +499,42 @@ const styles = StyleSheet.create({
         ...typography.labelSm,
         color: colors.primary,
         marginTop: spacing.xs,
+    },
+    summary: {
+        ...typography.labelSm,
+        color: colors.primary,
+        marginTop: spacing.xs,
+    },
+    nav: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+        marginBottom: spacing.md,
+    },
+    navButton: {
+        width: 36,
+        height: 36,
+        borderRadius: radius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.surfaceContainerHigh,
+    },
+    navCount: {
+        ...typography.labelMd,
+        color: colors.onSurfaceMuted,
+    },
+    details: { gap: spacing.md },
+    glyphHidden: { backgroundColor: colors.sky.hidden },
+    cardNote: {
+        ...typography.bodySmall,
+        color: colors.onSurfaceMuted,
+    },
+    actionsRow: {
+        alignSelf: 'stretch',
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        gap: spacing.sm,
     },
     actions: {
         marginTop: spacing.lg,

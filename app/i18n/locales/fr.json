@@ -597,10 +597,9 @@
     "duoTitle": "Ciel à deux avec {{name}}",
     "planetIn": "{{planet}} en {{sign}}",
     "guardian": "Étoile gardienne : {{star}}",
-    "huntBody": "Dix astres se cachent dans le ciel de ta naissance. Glisse pour regarder autour de toi et touche les lueurs dorées.",
+    "huntBody": "Dix astres se cachent dans le ciel de ta naissance. Laisse-toi guider par le repère doré, ou glisse pour chercher par toi-même.",
     "noTimeNote": " Sans ton heure de naissance, c'est le ciel de 22h ce soir-là.",
     "doneBody": "Ta constellation est tracée. Promène-toi dans ton ciel.",
-    "hintButton": "Un indice",
     "revealButton": "Révéler ma constellation",
     "posterButton": "Créer mon poster",
     "duoButton": "Ciel à deux",
@@ -645,6 +644,70 @@
     "whereSky": "Dans le ciel {{dir}}, à {{alt}}° au-dessus de l'horizon.",
     "whereHorizon": "Au ras de l'horizon, {{dir}}.",
     "whereJustBelow": "Juste sous l'horizon, {{dir}}.",
-    "whereBelow": "De l'autre côté de la Terre, {{dir}}, {{alt}}° sous l'horizon."
+    "whereBelow": "De l'autre côté de la Terre, {{dir}}, {{alt}}° sous l'horizon.",
+    "navCount": "Astre {{n}} sur {{total}}",
+    "prev": "Astre précédent",
+    "next": "Astre suivant",
+    "closeCard": "Refermer la fiche",
+    "toFind": "{{planet}} · à trouver",
+    "findHint": "Suis le repère doré, puis touche la lueur pour le révéler.",
+    "nextButton": "Astre suivant",
+    "exploreButton": "Explorer mes astres",
+    "light": {
+      "day": "Jour",
+      "twilight": "Crépuscule",
+      "night": "Nuit"
+    },
+    "phases": [
+      "Nouvelle lune",
+      "Premier croissant",
+      "Premier quartier",
+      "Lune gibbeuse croissante",
+      "Pleine lune",
+      "Lune gibbeuse décroissante",
+      "Dernier quartier",
+      "Dernier croissant"
+    ],
+    "sunFact": {
+      "day": "Il faisait jour : le Soleil était levé au moment de ta naissance.",
+      "twilight": "C'était le crépuscule : le Soleil venait de passer l'horizon.",
+      "night": "Il faisait nuit au moment de ta naissance."
+    },
+    "moonFact": "{{phase}}, éclairée à {{percent}} %.",
+    "factVisible": "Au-dessus de l'horizon dans un ciel de nuit : on pouvait le voir à l'œil nu.",
+    "factDaylight": "Au-dessus de l'horizon, mais noyé dans la lumière du jour.",
+    "factTelescope": "Trop lointain pour l'œil nu : il faut un télescope pour l'apercevoir.",
+    "signLineM": "En {{sign}}, il s'exprime {{style}}.",
+    "signLineF": "En {{sign}}, elle s'exprime {{style}}.",
+    "meaning": {
+      "Sun": "Ton Soleil, c'est ce qui te fait rayonner : ton élan vital, ce que tu as à exprimer.",
+      "Moon": "Ta Lune, c'est ton monde intérieur : tes émotions, ce qui te rassure.",
+      "Mercury": "Ton Mercure, c'est ta façon de penser, d'apprendre et de parler.",
+      "Venus": "Ta Vénus, c'est ta façon d'aimer et ce qui te plaît.",
+      "Mars": "Ton Mars, c'est ton énergie : comment tu agis, désires et te bats.",
+      "Jupiter": "Ton Jupiter, c'est là où tu vois grand : ta confiance, ta chance.",
+      "Saturn": "Ton Saturne, c'est ce que tu construis lentement : tes exigences, ta solidité.",
+      "Uranus": "Ton Uranus, c'est ta part d'indépendance, ce qui te pousse à faire autrement.",
+      "Neptune": "Ton Neptune, c'est ton imaginaire : tes rêves, ton intuition.",
+      "Pluto": "Ton Pluton, c'est ta force de transformation, ce qui se réinvente en toi."
+    },
+    "signStyle": {
+      "aries": "avec élan et franchise",
+      "taurus": "avec calme et constance",
+      "gemini": "avec curiosité et légèreté",
+      "cancer": "avec sensibilité et pudeur",
+      "leo": "avec chaleur et panache",
+      "virgo": "avec précision et modestie",
+      "libra": "avec tact et sens de l'harmonie",
+      "scorpio": "avec intensité et profondeur",
+      "sagittarius": "avec enthousiasme et goût du large",
+      "capricorn": "avec sérieux et endurance",
+      "aquarius": "avec liberté et originalité",
+      "pisces": "avec douceur et imagination"
+    },
+    "startButton": "Commencer la chasse",
+    "summaryNone": "{{light}} · {{phase}} · tes dix astres sous l'horizon",
+    "summary_one": "{{light}} · {{phase}} · 1 astre au-dessus de l'horizon",
+    "summary_other": "{{light}} · {{phase}} · {{count}} astres au-dessus de l'horizon"
   }
 }
