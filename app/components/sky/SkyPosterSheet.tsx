@@ -24,7 +24,7 @@ type Props = PosterContent & {
 const FILE_NAME = 'mon-ciel-de-naissance.png';
 const DUO_FILE_NAME = 'notre-ciel-a-deux.png';
 
-export function SkyPosterSheet({ model, title, subtitle, duo, width, height, bottomInset, onClose }: Props) {
+export function SkyPosterSheet({ model, title, subtitle, duo, ownerName, width, height, bottomInset, onClose }: Props) {
     const { t } = useTranslation();
     const display = useTypeface(require('@expo-google-fonts/noto-serif/500Medium/NotoSerif_500Medium.ttf'));
     const body = useTypeface(require('@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf'));
@@ -37,8 +37,8 @@ export function SkyPosterSheet({ model, title, subtitle, duo, width, height, bot
 
     const fonts = useMemo(() => (display && body ? { display, body } : null), [display, body]);
     const picture = useMemo(
-        () => (fonts ? posterPicture(previewW, { model, title, subtitle, duo }, fonts) : null),
-        [fonts, previewW, model, title, subtitle, duo],
+        () => (fonts ? posterPicture(previewW, { model, title, subtitle, duo, ownerName }, fonts) : null),
+        [fonts, previewW, model, title, subtitle, duo, ownerName],
     );
 
     const share = async () => {
@@ -46,7 +46,7 @@ export function SkyPosterSheet({ model, title, subtitle, duo, width, height, bot
         setSharing(true);
         setFailed(false);
         try {
-            const base64 = posterPngBase64({ model, title, subtitle, duo }, fonts);
+            const base64 = posterPngBase64({ model, title, subtitle, duo, ownerName }, fonts);
             const fileName = duo ? DUO_FILE_NAME : FILE_NAME;
             if (!base64) throw new Error('poster render failed');
 

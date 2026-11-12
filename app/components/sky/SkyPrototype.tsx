@@ -58,7 +58,6 @@ export default function SkyPrototype() {
     return (
         <SkyExperience
             birth={DEMO_BIRTH}
-            initialDiscovered={finished ? 0b1111111111 : 0}
             initialName={finished ? "L'Hirondelle" : null}
             subtitle="14 mars 1994 · 21h30 · Toulouse"
             partners={DEMO_PARTNERS}

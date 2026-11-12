@@ -596,11 +596,11 @@
     "title": "Your birth sky",
     "duoTitle": "Sky for two · {{name}}",
     "planetIn": "{{planet}} in {{sign}}",
-    "guardian": "Guardian star: {{star}}",
-    "huntBody": "Ten planets are hiding in the sky you were born under. Let the golden marker guide you, or drag to search on your own.",
+    "guardian": "Guardian star: {{star}}, its brightest neighbour",
+    "huntBody": "This is the sky above you at the moment you were born. The Sun, the Moon and eight planets each had their place in it: together, they draw your constellation.",
     "noTimeNote": " Without your birth time, this is the sky at 10 pm that evening.",
-    "doneBody": "Your constellation is drawn. Take a walk through your sky.",
-    "revealButton": "Reveal my constellation",
+    "doneBody": "Your constellation is drawn. Tap a planet to discover it.",
+    "revealButton": "Draw my constellation",
     "posterButton": "Create my poster",
     "duoButton": "A sky for two",
     "backButton": "Back to my sky",
@@ -641,15 +641,12 @@
     "whereOverhead": "Almost directly overhead, {{alt}}° up.",
     "whereSky": "In the sky {{dir}}, {{alt}}° above the horizon.",
     "whereHorizon": "Right on the horizon, {{dir}}.",
-    "whereJustBelow": "Just below the horizon, {{dir}}.",
-    "whereBelow": "On the other side of the Earth, {{dir}}, {{alt}}° below the horizon.",
+    "whereJustBelow": "Just below the horizon line, {{dir}}: the Earth was only just hiding it.",
+    "whereBelow": "Below the horizon line, {{dir}}: at that moment, the Earth was hiding it from you.",
     "navCount": "Planet {{n}} of {{total}}",
     "prev": "Previous planet",
     "next": "Next planet",
     "closeCard": "Close the card",
-    "toFind": "{{planet}} · to find",
-    "findHint": "Follow the golden marker, then tap the glow to reveal it.",
-    "nextButton": "Next planet",
     "exploreButton": "Explore my planets",
     "light": {
       "day": "Daytime",
@@ -703,16 +700,15 @@
       "aquarius": "with freedom and originality",
       "pisces": "with gentleness and imagination"
     },
-    "startButton": "Start the hunt",
     "summaryNone": "{{light}} · {{phase}} · all ten planets below the horizon",
     "summary_one": "{{light}} · {{phase}} · 1 planet above the horizon",
     "summary_other": "{{light}} · {{phase}} · {{count}} planets above the horizon",
     "duoLinks_one": "One link connects your two skies. Tap it to watch it being drawn across the sky.",
-    "duoLinks_other": "{{count}} links connect your two skies: {{summary}}. Tap a link to watch it being drawn across the sky.",
+    "duoLinks_other": "{{count}} links connect your two skies. Tap a link to watch it being drawn across the sky.",
     "linkNav": "Link {{n}} of {{total}}",
     "linkPrev": "Previous link",
     "linkNext": "Next link",
-    "linkMeta": "{{aspect}} · {{angle}}° apart",
+    "linkMeta": "{{tone}} · {{aspect}}",
     "aspect": {
       "conjunction": "Conjunction",
       "sextile": "Sextile",
@@ -723,14 +719,14 @@
     "linkGeometry": {
       "conjunction": "Your two planets sit side by side in the sky, {{angle}}° apart: that is a conjunction.",
       "sextile": "They are {{angle}}° apart, a sixth of the way around the sky: a sextile, an angle of easy understanding.",
-      "square": "They are {{angle}}° apart, a quarter of the way around the sky: a square, a right angle that creates friction.",
+      "square": "They are {{angle}}° apart, a quarter of the way around the sky: a square, a right angle that takes some adjusting.",
       "trine": "They are {{angle}}° apart, a third of the way around the sky: a trine, the most flowing angle.",
       "opposition": "They are {{angle}}° apart: they face each other from opposite sides of the sky. That is an opposition."
     },
     "linkMeaning": {
       "conjunction": "{{a}} and {{b}} merge: on this ground, you recognise each other at once.",
       "sextile": "{{a}} and {{b}} get along well: one small step is enough for it to click.",
-      "square": "{{a}} and {{b}} rub against each other: it makes sparks, and it takes some adjusting.",
+      "square": "{{a}} and {{b}} pull in different directions: something to work on together, not a dead end.",
       "trine": "{{a}} and {{b}} agree without effort: between you, it just flows.",
       "opposition": "{{a}} and {{b}} face each other: you attract one another, as long as you accept being different."
     },
@@ -761,8 +757,8 @@
     "toneCount": {
       "harmony_one": "1 harmony",
       "harmony_other": "{{count}} harmonies",
-      "tension_one": "1 friction",
-      "tension_other": "{{count}} frictions",
+      "tension_one": "1 thing to work on",
+      "tension_other": "{{count}} things to work on",
       "fusion_one": "1 fusion",
       "fusion_other": "{{count}} fusions"
     },
@@ -771,7 +767,24 @@
     "duoShareButton": "Share our sky",
     "duoPosterTitle": "{{owner}} & {{name}}",
     "duoPosterNoLinks": "Two skies on a single dome",
-    "linkMetaExact": "{{aspect}} · less than 1° apart",
-    "linkGeometryExact": "Your two planets sit at the same spot in the sky, less than 1° apart: an almost exact conjunction."
+    "linkGeometryExact": "Your two planets sit at the same spot in the sky, less than 1° apart: an almost exact conjunction.",
+    "posterMine": "Me",
+    "tone": {
+      "harmony": "Harmony",
+      "tension": "To work on",
+      "fusion": "Fusion"
+    },
+    "themeWord": {
+      "Sun": "drive",
+      "Moon": "emotions",
+      "Mercury": "words",
+      "Venus": "love",
+      "Mars": "desire",
+      "Jupiter": "confidence",
+      "Saturn": "standards",
+      "Uranus": "freedom",
+      "Neptune": "dreams",
+      "Pluto": "transformation"
+    }
   }
 }

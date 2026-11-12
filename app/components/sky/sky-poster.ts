@@ -18,7 +18,7 @@ import { Platform } from 'react-native';
 import i18n from '@/i18n';
 import { colors } from '@/theme';
 import { emblemPoints } from './emblem-geometry';
-import { LINK_COLORS, type Companion, type SkyModel } from './sky-model';
+import { LINK_COLORS, type Companion, type SkyLink, type SkyModel } from './sky-model';
 
 /** Dimensions de conception ; tout est mis à l'échelle à partir de là. */
 export const POSTER_W = 360;
@@ -35,6 +35,8 @@ export type PosterContent = {
     subtitle: string;
     /** Ciel à deux : les astres de l'autre et les liens entre les deux ciels */
     duo?: Companion | null;
+    /** Prénom de l'utilisateur, pour la légende du poster à deux */
+    ownerName?: string;
 };
 
 const TINTS = [colors.sky.starBlue, colors.sky.starWhite, colors.sky.starWarm, colors.sky.starRed];
@@ -103,9 +105,10 @@ export function drawPoster(canvas: SkCanvas, width: number, content: PosterConte
 
     // ── Carte du ciel ─────────────────────────────────────────────────────────
     const cx = width / 2;
-    // À deux, la voûte laisse de la place à la roue des liens.
-    const cy = (duo ? 196 : 238) * u;
-    const R = (duo ? 118 : 150) * u;
+    // À deux, la voûte laisse de la place aux médaillons des liens.
+    const compact = !!duo && duo.links.length > 0;
+    const cy = (compact ? 184 : 238) * u;
+    const R = (compact ? 112 : 150) * u;
 
     canvas.drawCircle(cx, cy, R, stroke(colors.sky.horizon, 10 * u, 0.2, 10 * u));
     const disc = Skia.Paint();
@@ -172,8 +175,9 @@ export function drawPoster(canvas: SkCanvas, width: number, content: PosterConte
     centeredText(canvas, 'E', cx - R - 10 * u, cy + 3 * u, cardinal, muted);
     centeredText(canvas, i18n.t('sky.west'), cx + R + 10 * u, cy + 3 * u, cardinal, muted);
 
-    if (duo) {
-        drawDuoWheel(canvas, cx, 442 * u, u, model, duo);
+    if (compact) {
+        drawDuoLegend(canvas, cx, 334 * u, u, fonts, content.ownerName || i18n.t('sky.posterMine'), duo.name);
+        drawDuoLinks(canvas, cx, 344 * u, 204 * u, u, duo.links, fonts);
     } else {
         // ── Emblème de la constellation ───────────────────────────────────────────
         const size = 144 * u;
@@ -202,37 +206,100 @@ export function drawPoster(canvas: SkCanvas, width: number, content: PosterConte
     centeredText(canvas, 'Lunestia', cx, 624 * u, makeFont(fonts.display, 11 * u), fill(colors.primary));
 }
 
+/** Légende du poster à deux : « ● Léa  ○ Camille », centrée sur `cx`. */
+function drawDuoLegend(canvas: SkCanvas, cx: number, y: number, u: number, fonts: PosterFonts, mine: string, theirs: string) {
+    const font = makeFont(fonts.body, 9 * u);
+    const gap = 5 * u;
+    const dot = 6 * u;
+    const between = 18 * u;
+    const mineW = textWidth(font, mine);
+    let x = cx - (dot + gap + mineW + between + dot + gap + textWidth(font, theirs)) / 2;
+    canvas.drawCircle(x + dot / 2, y - 3.2 * u, 2.8 * u, fill(colors.sky.constellation));
+    x += dot + gap;
+    canvas.drawText(mine, x, y, fill(colors.onSurfaceMuted), font);
+    x += mineW + between;
+    canvas.drawCircle(x + dot / 2, y - 3.2 * u, 2.6 * u, stroke(colors.sky.companion, 1.2 * u));
+    x += dot + gap;
+    canvas.drawText(theirs, x, y, fill(colors.onSurfaceMuted), font);
+}
+
 /**
- * Roue à deux : le tour du ciel vu de dessus. Mes astres sur le cercle extérieur,
- * les siens sur le cercle intérieur, et un trait par lien de synastrie.
+ * Un médaillon par lien, comme les vignettes au bas des cartes du ciel anciennes :
+ * le cadran montre l'angle réel (mon astre en haut, le sien à son écart), et le
+ * texte dit en clair qui est relié à qui, sur quel terrain, et ce que ça donne.
  */
-function drawDuoWheel(canvas: SkCanvas, cx: number, cy: number, u: number, model: SkyModel, duo: Companion) {
-    const outer = 86 * u;
-    const inner = 60 * u;
-    const at = (lon: number, r: number) => {
-        const a = (-lon * Math.PI) / 180;
-        return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
-    };
+function drawDuoLinks(
+    canvas: SkCanvas, cx: number, top: number, height: number, u: number, links: SkyLink[], fonts: PosterFonts,
+) {
+    const perRow = links.length <= 3 ? links.length : links.length === 4 ? 2 : 3;
+    const rows = Math.ceil(links.length / perRow);
+    const r = (rows === 1 ? 30 : 21) * u;
+    const cellW = (rows === 1 ? 110 : 108) * u;
+    const textH = 37 * u;
+    const rowGap = 22 * u;
+    const rowH = 2 * r + textH;
+    const gold = colors.sky.constellation;
+    const blue = colors.sky.companion;
+    const nameSize = (rows === 1 ? 12 : 10.5) * u;
+    const sep = '  ·  ';
+    let y = top + (height - rows * rowH - (rows - 1) * rowGap) / 2;
 
-    canvas.drawCircle(cx, cy, outer, stroke(colors.sky.constellation, 1 * u, 0.3));
-    canvas.drawCircle(cx, cy, inner, stroke(colors.sky.companion, 1 * u, 0.3));
+    for (let row = 0; row < rows; row++) {
+        const items = links.slice(row * perRow, (row + 1) * perRow);
+        items.forEach((link, i) => {
+            const mx = cx + (i - (items.length - 1) / 2) * cellW;
+            const my = y + r;
+            const tone = LINK_COLORS[link.tone];
+            const a = (link.angle * Math.PI) / 180;
+            const mine = { x: mx, y: my - r };
+            const theirs = { x: mx + r * Math.sin(a), y: my - r * Math.cos(a) };
 
-    for (const link of duo.links) {
-        const a = at(link.mine.eclLon, outer);
-        const b = at(link.theirs.eclLon, inner);
-        const color = LINK_COLORS[link.tone];
-        canvas.drawLine(a.x, a.y, b.x, b.y, stroke(color, 4 * u, 0.3, 4 * u));
-        canvas.drawLine(a.x, a.y, b.x, b.y, stroke(color, 1.4 * u, 0.95));
-    }
-    for (const p of model.planets) {
-        const pt = at(p.eclLon, outer);
-        canvas.drawCircle(pt.x, pt.y, 6 * u, fill(p.color, 0.5, 4 * u));
-        canvas.drawCircle(pt.x, pt.y, 2.8 * u, fill(p.color));
-    }
-    for (const p of duo.planets) {
-        const pt = at(p.eclLon, inner);
-        canvas.drawCircle(pt.x, pt.y, 2.8 * u, fill(colors.sky.zenith));
-        canvas.drawCircle(pt.x, pt.y, 2.8 * u, stroke(colors.sky.companion, 1.2 * u));
+            // Cadran : le tour du ciel, gradué tous les 30°.
+            canvas.drawCircle(mx, my, r, fill(tone, 0.08, 8 * u));
+            canvas.drawCircle(mx, my, r, stroke(gold, 0.6 * u, 0.4));
+            const tick = stroke(gold, 0.6 * u, 0.5);
+            for (let d = 0; d < 360; d += 30) {
+                const c = Math.cos((d * Math.PI) / 180);
+                const s = Math.sin((d * Math.PI) / 180);
+                canvas.drawLine(mx + (r - 3 * u) * c, my + (r - 3 * u) * s, mx + r * c, my + r * s, tick);
+            }
+            // L'angle entre les deux astres : deux rayons et l'arc qui les sépare.
+            const ray = stroke(tone, 0.7 * u, 0.5);
+            canvas.drawLine(mx, my, mine.x, mine.y, ray);
+            canvas.drawLine(mx, my, theirs.x, theirs.y, ray);
+            const arc = Skia.Path.Make();
+            arc.addArc(Skia.XYWHRect(mx - r, my - r, 2 * r, 2 * r), -90, Math.max(link.angle, 0.01));
+            canvas.drawPath(arc, stroke(tone, 4.5 * u, 0.35, 4 * u));
+            canvas.drawPath(arc, stroke(tone, 1.6 * u));
+            canvas.drawCircle(mx, my, 1.2 * u, fill(gold, 0.8));
+
+            // Son astre en anneau, le mien plein ; côte à côte, l'anneau entoure le mien.
+            const close = link.angle < 14;
+            canvas.drawCircle(theirs.x, theirs.y, 6 * u, fill(blue, 0.4, 4.5 * u));
+            if (!close) canvas.drawCircle(theirs.x, theirs.y, 3 * u, fill(colors.sky.zenith));
+            canvas.drawCircle(theirs.x, theirs.y, (close ? 5.4 : 3) * u, stroke(blue, 1.2 * u));
+            canvas.drawCircle(mine.x, mine.y, 6.5 * u, fill(link.mine.color, 0.55, 4.5 * u));
+            canvas.drawCircle(mine.x, mine.y, 3 * u, fill(link.mine.color));
+
+            // « Vénus · Mars », mon astre en or et le sien en bleu.
+            const maxW = cellW - 8 * u;
+            const full = link.mine.name + sep + link.theirs.name;
+            const nameFont = fittedFont(fonts.display, full, nameSize, maxW);
+            let x = mx - textWidth(nameFont, full) / 2;
+            const nameY = my + r + 16 * u;
+            canvas.drawText(link.mine.name, x, nameY, fill(gold), nameFont);
+            x += textWidth(nameFont, link.mine.name);
+            canvas.drawText(sep, x, nameY, fill(colors.onSurfaceMuted), nameFont);
+            x += textWidth(nameFont, sep);
+            canvas.drawText(link.theirs.name, x, nameY, fill(blue), nameFont);
+
+            // Le terrain en mots simples, puis ce que ça donne.
+            const themes = `${i18n.t(`sky.themeWord.${link.mine.key}`)} & ${i18n.t(`sky.themeWord.${link.theirs.key}`)}`;
+            centeredText(canvas, themes, mx, nameY + 11 * u, fittedFont(fonts.body, themes, 8 * u, maxW), fill(colors.onSurfaceMuted));
+            const label = i18n.t(`sky.tone.${link.tone}`).toUpperCase();
+            centeredText(canvas, label, mx, nameY + 21 * u, makeFont(fonts.body, 6.8 * u), fill(tone));
+        });
+        y += rowH + rowGap;
     }
 }
 

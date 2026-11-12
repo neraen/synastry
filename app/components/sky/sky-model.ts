@@ -346,7 +346,7 @@ function placePlanets(
 const SLOW: PlanetKey[] = ['Uranus', 'Neptune', 'Pluto'];
 
 export type AspectKind = 'conjunction' | 'sextile' | 'square' | 'trine' | 'opposition';
-/** fusion : côte à côte ; harmony : angle qui coule ; tension : angle qui frotte. */
+/** fusion : côte à côte ; harmony : angle qui coule ; tension : angle à travailler. */
 export type LinkTone = 'fusion' | 'harmony' | 'tension';
 
 /** Angle exact, orbe toléré (les mêmes orbes que la compatibilité, côté serveur, resserrés d'un cran). */
@@ -458,10 +458,9 @@ export function linkLabel(link: SkyLink): string {
     });
 }
 
-/** « Trigone · 118° d'écart » */
+/** « Accord · Trigone » : ce que ça donne d'abord, le nom de l'angle ensuite. */
 export function linkMeta(link: SkyLink): string {
-    const angle = Math.round(link.angle);
-    return i18n.t(angle === 0 ? 'sky.linkMetaExact' : 'sky.linkMeta', { aspect: i18n.t(`sky.aspect.${link.aspect}`), angle });
+    return i18n.t('sky.linkMeta', { tone: i18n.t(`sky.tone.${link.tone}`), aspect: i18n.t(`sky.aspect.${link.aspect}`) });
 }
 
 /** Ce que l'angle veut dire, en clair : la géométrie d'abord, puis ce qu'elle relie. */
@@ -477,13 +476,17 @@ export function linkSentences(link: SkyLink): { geometry: string; meaning: strin
     };
 }
 
-/** « 3 accords · 2 frottements · 1 fusion » (les familles absentes sont omises). */
-export function linksSummary(links: SkyLink[]): string {
+/** Les liens comptés par famille, avec leur libellé (« 2 points à travailler ») ; les familles absentes sont omises. */
+export function toneCounts(links: SkyLink[]): { tone: LinkTone; label: string }[] {
     return (['harmony', 'tension', 'fusion'] as LinkTone[])
         .map((tone) => ({ tone, count: links.filter((l) => l.tone === tone).length }))
         .filter(({ count }) => count > 0)
-        .map(({ tone, count }) => i18n.t(`sky.toneCount.${tone}`, { count }))
-        .join(' · ');
+        .map(({ tone, count }) => ({ tone, label: i18n.t(`sky.toneCount.${tone}`, { count }) }));
+}
+
+/** « 3 accords · 2 points à travailler · 1 fusion » */
+export function linksSummary(links: SkyLink[]): string {
+    return toneCounts(links).map(({ label }) => label).join(' · ');
 }
 
 // ─── Faits du ciel ─────────────────────────────────────────────────────────────

@@ -596,11 +596,11 @@
     "title": "Ton ciel de naissance",
     "duoTitle": "Ciel à deux avec {{name}}",
     "planetIn": "{{planet}} en {{sign}}",
-    "guardian": "Étoile gardienne : {{star}}",
-    "huntBody": "Dix astres se cachent dans le ciel de ta naissance. Laisse-toi guider par le repère doré, ou glisse pour chercher par toi-même.",
+    "guardian": "Étoile gardienne : {{star}}, sa voisine la plus brillante",
+    "huntBody": "Voici le ciel au-dessus de toi à l'instant de ta naissance. Le Soleil, la Lune et huit planètes y avaient chacun leur place : ensemble, ils dessinent ta constellation.",
     "noTimeNote": " Sans ton heure de naissance, c'est le ciel de 22h ce soir-là.",
-    "doneBody": "Ta constellation est tracée. Promène-toi dans ton ciel.",
-    "revealButton": "Révéler ma constellation",
+    "doneBody": "Ta constellation est tracée. Touche un astre pour le découvrir.",
+    "revealButton": "Tracer ma constellation",
     "posterButton": "Créer mon poster",
     "duoButton": "Ciel à deux",
     "backButton": "Revenir à mon ciel",
@@ -640,16 +640,13 @@
     ],
     "whereOverhead": "Presque au-dessus de ta tête, à {{alt}}° de hauteur.",
     "whereSky": "Dans le ciel {{dir}}, à {{alt}}° au-dessus de l'horizon.",
-    "whereHorizon": "Au ras de l'horizon, {{dir}}.",
-    "whereJustBelow": "Juste sous l'horizon, {{dir}}.",
-    "whereBelow": "De l'autre côté de la Terre, {{dir}}, {{alt}}° sous l'horizon.",
+    "whereHorizon": "Au ras de la ligne d'horizon, {{dir}}.",
+    "whereJustBelow": "Juste sous la ligne d'horizon, {{dir}} : la Terre cachait tout juste cet astre.",
+    "whereBelow": "Sous la ligne d'horizon, {{dir}} : à cet instant, la Terre te cachait cet astre.",
     "navCount": "Astre {{n}} sur {{total}}",
     "prev": "Astre précédent",
     "next": "Astre suivant",
     "closeCard": "Refermer la fiche",
-    "toFind": "{{planet}} · à trouver",
-    "findHint": "Suis le repère doré, puis touche la lueur pour le révéler.",
-    "nextButton": "Astre suivant",
     "exploreButton": "Explorer mes astres",
     "light": {
       "day": "Jour",
@@ -703,16 +700,15 @@
       "aquarius": "avec liberté et originalité",
       "pisces": "avec douceur et imagination"
     },
-    "startButton": "Commencer la chasse",
     "summaryNone": "{{light}} · {{phase}} · tes dix astres sous l'horizon",
     "summary_one": "{{light}} · {{phase}} · 1 astre au-dessus de l'horizon",
     "summary_other": "{{light}} · {{phase}} · {{count}} astres au-dessus de l'horizon",
     "duoLinks_one": "Un lien relie vos deux ciels. Touche-le pour le voir se tracer dans le ciel.",
-    "duoLinks_other": "{{count}} liens relient vos deux ciels : {{summary}}. Touche un lien pour le voir se tracer dans le ciel.",
+    "duoLinks_other": "{{count}} liens relient vos deux ciels. Touche un lien pour le voir se tracer dans le ciel.",
     "linkNav": "Lien {{n}} sur {{total}}",
     "linkPrev": "Lien précédent",
     "linkNext": "Lien suivant",
-    "linkMeta": "{{aspect}} · {{angle}}° d'écart",
+    "linkMeta": "{{tone}} · {{aspect}}",
     "aspect": {
       "conjunction": "Conjonction",
       "sextile": "Sextile",
@@ -723,14 +719,14 @@
     "linkGeometry": {
       "conjunction": "Vos deux astres sont côte à côte dans le ciel, à {{angle}}° l'un de l'autre : c'est une conjonction.",
       "sextile": "{{angle}}° les séparent, un sixième du tour du ciel : c'est un sextile, un angle de bonne entente.",
-      "square": "{{angle}}° les séparent, un quart du tour du ciel : c'est un carré, un angle droit qui crée de la friction.",
+      "square": "{{angle}}° les séparent, un quart du tour du ciel : c'est un carré, un angle droit, qui demande des ajustements.",
       "trine": "{{angle}}° les séparent, un tiers du tour du ciel : c'est un trigone, l'angle le plus fluide.",
       "opposition": "{{angle}}° les séparent : ils se font face, de part et d'autre du ciel. C'est une opposition."
     },
     "linkMeaning": {
       "conjunction": "{{a}} et {{b}} se confondent : sur ce terrain, vous vous reconnaissez d'emblée.",
       "sextile": "{{a}} et {{b}} s'entendent bien : il suffit d'un petit pas pour que ça prenne.",
-      "square": "{{a}} et {{b}} se frottent : ça fait des étincelles, et ça demande des ajustements.",
+      "square": "{{a}} et {{b}} ne vont pas dans le même sens : c'est un point à travailler ensemble, pas un blocage.",
       "trine": "{{a}} et {{b}} s'accordent sans effort : entre vous, ça coule tout seul.",
       "opposition": "{{a}} et {{b}} se font face : vous vous attirez, à condition d'accepter d'être différents."
     },
@@ -761,8 +757,8 @@
     "toneCount": {
       "harmony_one": "1 accord",
       "harmony_other": "{{count}} accords",
-      "tension_one": "1 frottement",
-      "tension_other": "{{count}} frottements",
+      "tension_one": "1 point à travailler",
+      "tension_other": "{{count}} points à travailler",
       "fusion_one": "1 fusion",
       "fusion_other": "{{count}} fusions"
     },
@@ -771,7 +767,24 @@
     "duoShareButton": "Partager notre ciel",
     "duoPosterTitle": "{{owner}} & {{name}}",
     "duoPosterNoLinks": "Deux ciels sur une même voûte",
-    "linkMetaExact": "{{aspect}} · moins de 1° d'écart",
-    "linkGeometryExact": "Vos deux astres sont au même endroit du ciel, à moins de 1° l'un de l'autre : c'est une conjonction presque exacte."
+    "linkGeometryExact": "Vos deux astres sont au même endroit du ciel, à moins de 1° l'un de l'autre : c'est une conjonction presque exacte.",
+    "posterMine": "Moi",
+    "tone": {
+      "harmony": "Accord",
+      "tension": "À travailler",
+      "fusion": "Fusion"
+    },
+    "themeWord": {
+      "Sun": "élan",
+      "Moon": "émotions",
+      "Mercury": "parole",
+      "Venus": "amour",
+      "Mars": "désir",
+      "Jupiter": "confiance",
+      "Saturn": "exigence",
+      "Uranus": "liberté",
+      "Neptune": "rêve",
+      "Pluto": "transformation"
+    }
   }
 }

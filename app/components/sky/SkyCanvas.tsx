@@ -41,15 +41,16 @@ const LINK_DRAW_MS = 2600;
 
 export type SkyCanvasHandle = {
     /** Tourne la caméra vers une direction (degrés). */
-    lookAt: (azimuth: number, altitude: number, duration?: number) => void;
+    /** `raised` : place la cible dans le tiers haut de l'écran plutôt qu'au centre */
+    lookAt: (azimuth: number, altitude: number, duration?: number, raised?: boolean) => void;
 };
 
 type Props = {
     model: SkyModel;
     width: number;
     height: number;
-    /** Bit i à 1 = planète i trouvée */
-    discoveredMask: number;
+    /** Fait onduler les astres pour montrer qu'on peut les toucher */
+    hintTaps?: boolean;
     /** Direction initiale du regard (degrés) */
     initialAzimuth?: number;
     initialAltitude?: number;
@@ -83,7 +84,7 @@ function strokePaint(color: string, width: number, blur = 0) {
 }
 
 export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
-    { model, width, height, discoveredMask, initialAzimuth = 180, initialAltitude = 32, reveal, onTapPlanet, targetIndex = null, companion, link = null, hideLabels }, ref,
+    { model, width, height, hintTaps = false, initialAzimuth = 180, initialAltitude = 32, reveal, onTapPlanet, targetIndex = null, companion, link = null, hideLabels }, ref,
 ) {
     const cx = width / 2;
     const cy = height / 2;
@@ -92,8 +93,8 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
     const alt = useSharedValue(initialAltitude);
     const fov = useSharedValue(95);
     const fovStart = useSharedValue(95);
-    const mask = useSharedValue(discoveredMask);
-    useEffect(() => { mask.value = discoveredMask; }, [discoveredMask, mask]);
+    const hint = useSharedValue(hintTaps);
+    useEffect(() => { hint.value = hintTaps; }, [hintTaps, hint]);
     const clock = useClock();
 
     const paints = useMemo(() => {
@@ -103,7 +104,7 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
             starGlow: tints.map((c) => fillPaint(c, 5)),
             planet: model.planets.map((p) => fillPaint(p.color)),
             planetGlow: model.planets.map((p) => fillPaint(p.color, 12)),
-            hidden: fillPaint(colors.sky.hidden, 9),
+            ripple: strokePaint(colors.sky.hidden, 1.6),
             horizon: strokePaint(colors.sky.horizon, 1.2),
             horizonGlow: strokePaint(colors.sky.horizon, 7, 8),
             guide: strokePaint(colors.sky.hidden, 3),
@@ -360,7 +361,7 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
             }
         }
 
-        // Planètes : cachées = lueur qui respire ; trouvées = astre coloré.
+        // Planètes : un astre coloré et, tant qu'aucun n'a été touché, une onde qui s'en échappe.
         for (let i = 0; i < planetFlat.length / 3; i++) {
             const x = planetFlat[i * 3], y = planetFlat[i * 3 + 1], z = planetFlat[i * 3 + 2];
             const depth = x * ca * sz + y * ca * cz + z * sa;
@@ -368,15 +369,14 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
             const k = s / (1 + depth);
             const px = cx + (x * cz - y * sz) * k;
             const py = cy - (-x * sa * sz - y * sa * cz + z * ca) * k;
-            if ((mask.value >> i) & 1) {
-                paints.planetGlow[i].setAlphaf(0.55);
-                canvas.drawCircle(px, py, 15 * zoom, paints.planetGlow[i]);
-                canvas.drawCircle(px, py, 5.2 * zoom, paints.planet[i]);
-            } else {
-                const breath = 0.5 + 0.5 * Math.sin(t * 1.3 + i * 1.9);
-                paints.hidden.setAlphaf(0.1 + 0.2 * breath);
-                canvas.drawCircle(px, py, (9 + 5 * breath) * zoom, paints.hidden);
+            if (hint.value && i !== target) {
+                const wave = (t * 0.45 + i * 0.37) % 1;
+                paints.ripple.setAlphaf(0.6 * (1 - wave));
+                canvas.drawCircle(px, py, (8 + 18 * wave) * zoom, paints.ripple);
             }
+            paints.planetGlow[i].setAlphaf(0.55);
+            canvas.drawCircle(px, py, 15 * zoom, paints.planetGlow[i]);
+            canvas.drawCircle(px, py, 5.2 * zoom, paints.planet[i]);
         }
 
         // Astre visé : un anneau s'il est en vue, sinon un chevron au bord, du côté où regarder.
@@ -449,14 +449,16 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
 
     // ── Caméra ────────────────────────────────────────────────────────────────
     useImperativeHandle(ref, () => ({
-        lookAt: (azimuth, altitude, duration = 1400) => {
+        lookAt: (azimuth, altitude, duration = 1400, raised = false) => {
             // Chemin le plus court en azimut.
             const delta = ((azimuth - az.value) % 360 + 540) % 360 - 180;
             const easing = Easing.inOut(Easing.cubic);
+            // Viser un peu plus bas fait monter l'astre à l'écran, au-dessus de la fiche du bas.
+            const lower = raised ? (height * 0.14 * 2 * 180) / (scaleFor(fov.value, width) * Math.PI) : 0;
             az.value = withTiming(az.value + delta, { duration, easing });
-            alt.value = withTiming(Math.max(-80, Math.min(85, altitude)), { duration, easing });
+            alt.value = withTiming(Math.max(-80, Math.min(85, altitude - lower)), { duration, easing });
         },
-    }), [az, alt]);
+    }), [az, alt, fov, width, height]);
 
     const handleTap = (x: number, y: number, azNow: number, altNow: number, fovNow: number) => {
         const s = scaleFor(fovNow, width);
@@ -507,7 +509,7 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
                     <SkyLabel key={c.label} text={c.label === 'O' ? t('sky.west') : c.label} vec={c.vec} az={az} alt={alt} fov={fov}
                         width={width} cx={cx} cy={cy} offsetY={10} muted />
                 ))}
-                {model.planets.map((p, i) => (!hideLabels && (discoveredMask >> i) & 1) ? (
+                {model.planets.map((p, i) => !hideLabels ? (
                     <SkyLabel key={p.key} text={p.name} vec={p.vec} az={az} alt={alt} fov={fov}
                         width={width} cx={cx} cy={cy} offsetY={labelOffsets[i]} />
                 ) : null)}

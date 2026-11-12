@@ -99,11 +99,6 @@ export default function SkyScreen() {
         setAttempt((n) => n + 1);
     };
 
-    // Échec silencieux : la prochaine découverte renvoie le masque complet, rien n'est perdu.
-    const saveDiscoveries = (discovered: number) => {
-        saveSkyProgress({ discovered }).catch(() => {});
-    };
-
     const saveName = async (constellationName: string) => {
         try {
             const response = await saveSkyProgress({ constellationName });
@@ -121,9 +116,7 @@ export default function SkyScreen() {
                 birth={birth}
                 subtitle={subtitleOf(sky, i18n.language)}
                 timeKnown={sky.timeKnown}
-                initialDiscovered={sky.discovered}
                 initialName={sky.constellationName}
-                onDiscover={saveDiscoveries}
                 onName={saveName}
                 partners={partners}
                 loadPartner={loadPartner}
