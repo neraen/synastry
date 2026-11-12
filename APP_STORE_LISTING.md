@@ -62,7 +62,8 @@ UN POSTER À PARTAGER
 
 CIEL À DEUX
 • Invite quelqu'un dans ton ciel : sa constellation se superpose à la tienne.
-• Découvre les points où vos astres se rencontrent.
+• Chaque lien entre vos astres se trace dans le ciel et s'explique en clair.
+• Un poster à deux, prêt à partager.
 
 ET AUSSI
 • Ta carte du ciel interactive.
@@ -131,7 +132,8 @@ A POSTER TO SHARE
 
 A SKY FOR TWO
 • Invite someone into your sky: their constellation appears over yours.
-• See where your planets meet.
+• Each link between your planets is drawn across the sky and explained in plain words.
+• A poster for two, ready to share.
 
 ALSO INSIDE
 • Your interactive sky chart.
@@ -155,7 +157,7 @@ Les trois premières sont celles qu'on voit sans faire défiler : elles doivent 
 | 1 | Voûte pendant la chasse, une lueur dorée visible, compteur 3/10 | Le vrai ciel de ta naissance | The real sky you were born under |
 | 2 | Constellation tracée et nommée | Une constellation rien qu'à toi | A constellation that is yours alone |
 | 3 | Poster | Ton ciel, en affiche | Your sky, as a poster |
-| 4 | Ciel à deux avec les rencontres | Deux ciels, un seul regard | Two skies, one view |
+| 4 | Ciel à deux, un lien tracé et sa fiche | Deux ciels, un seul regard | Two skies, one view |
 | 5 | Carte du ciel (roue natale) | Ta carte du ciel interactive | Your interactive sky chart |
 | 6 | Compatibilité | Ce qui vous relie | What connects you |
 
@@ -182,7 +184,7 @@ WHAT IS NEW: "YOUR BIRTH SKY" (first tab)
 
 4. A shareable poster of that constellation, rendered in-app.
 
-5. "A sky for two": another person's planets and constellation are overlaid on the user's own sky, and the points where the two skies meet are highlighted.
+5. "A sky for two": another person's planets and constellation are overlaid on the user's own sky, and each angle between a planet of one and a planet of the other is drawn across the sky and explained. A second shareable poster shows both skies.
 
 None of these screens is a horoscope or a text reading. The feature is a graphics- and interaction-based experience built for this app (custom Skia rendering, custom projection, custom game logic).
 

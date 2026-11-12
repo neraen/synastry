@@ -22,8 +22,9 @@ type Props = PosterContent & {
 };
 
 const FILE_NAME = 'mon-ciel-de-naissance.png';
+const DUO_FILE_NAME = 'notre-ciel-a-deux.png';
 
-export function SkyPosterSheet({ model, title, subtitle, width, height, bottomInset, onClose }: Props) {
+export function SkyPosterSheet({ model, title, subtitle, duo, width, height, bottomInset, onClose }: Props) {
     const { t } = useTranslation();
     const display = useTypeface(require('@expo-google-fonts/noto-serif/500Medium/NotoSerif_500Medium.ttf'));
     const body = useTypeface(require('@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf'));
@@ -36,8 +37,8 @@ export function SkyPosterSheet({ model, title, subtitle, width, height, bottomIn
 
     const fonts = useMemo(() => (display && body ? { display, body } : null), [display, body]);
     const picture = useMemo(
-        () => (fonts ? posterPicture(previewW, { model, title, subtitle }, fonts) : null),
-        [fonts, previewW, model, title, subtitle],
+        () => (fonts ? posterPicture(previewW, { model, title, subtitle, duo }, fonts) : null),
+        [fonts, previewW, model, title, subtitle, duo],
     );
 
     const share = async () => {
@@ -45,16 +46,17 @@ export function SkyPosterSheet({ model, title, subtitle, width, height, bottomIn
         setSharing(true);
         setFailed(false);
         try {
-            const base64 = posterPngBase64({ model, title, subtitle }, fonts);
+            const base64 = posterPngBase64({ model, title, subtitle, duo }, fonts);
+            const fileName = duo ? DUO_FILE_NAME : FILE_NAME;
             if (!base64) throw new Error('poster render failed');
 
             if (Platform.OS === 'web') {
                 const link = document.createElement('a');
                 link.href = `data:image/png;base64,${base64}`;
-                link.download = FILE_NAME;
+                link.download = fileName;
                 link.click();
             } else {
-                const uri = `${FileSystem.cacheDirectory}${FILE_NAME}`;
+                const uri = `${FileSystem.cacheDirectory}${fileName}`;
                 await FileSystem.writeAsStringAsync(uri, base64, { encoding: FileSystem.EncodingType.Base64 });
                 if (!(await Sharing.isAvailableAsync())) throw new Error('sharing unavailable');
                 await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: title, UTI: 'public.png' });
@@ -79,7 +81,7 @@ export function SkyPosterSheet({ model, title, subtitle, width, height, bottomIn
                 <Text style={styles.error}>{t('sky.shareError')}</Text>
             )}
             <View style={styles.actions}>
-                <GoldButton label={t('sky.shareButton')} onPress={share} loading={sharing} disabled={!fonts} size="md" />
+                <GoldButton label={t(duo ? 'sky.duoShareButton' : 'sky.shareButton')} onPress={share} loading={sharing} disabled={!fonts} size="md" />
                 <GhostButton label={t('sky.closeButton')} onPress={onClose} size="sm" />
             </View>
         </View>

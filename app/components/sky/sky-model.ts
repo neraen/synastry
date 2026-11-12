@@ -343,27 +343,57 @@ function placePlanets(
 
 // ─── Ciel à deux ───────────────────────────────────────────────────────────────
 
-/** Rencontre : un de mes astres et un des siens côte à côte dans le ciel. */
 const SLOW: PlanetKey[] = ['Uranus', 'Neptune', 'Pluto'];
 
-export type Meeting = {
+export type AspectKind = 'conjunction' | 'sextile' | 'square' | 'trine' | 'opposition';
+/** fusion : côte à côte ; harmony : angle qui coule ; tension : angle qui frotte. */
+export type LinkTone = 'fusion' | 'harmony' | 'tension';
+
+/** Angle exact, orbe toléré (les mêmes orbes que la compatibilité, côté serveur, resserrés d'un cran). */
+const ASPECTS: { kind: AspectKind; angle: number; orb: number; tone: LinkTone }[] = [
+    { kind: 'conjunction', angle: 0, orb: 8, tone: 'fusion' },
+    { kind: 'opposition', angle: 180, orb: 7, tone: 'tension' },
+    { kind: 'trine', angle: 120, orb: 7, tone: 'harmony' },
+    { kind: 'square', angle: 90, orb: 6, tone: 'tension' },
+    { kind: 'sextile', angle: 60, orb: 5, tone: 'harmony' },
+];
+
+/** Poids d'un astre dans une relation : les astres personnels comptent le plus. */
+const LINK_WEIGHT: Record<PlanetKey, number> = {
+    Sun: 1, Moon: 1, Venus: 0.95, Mars: 0.9, Mercury: 0.75,
+    Jupiter: 0.55, Saturn: 0.55, Uranus: 0.35, Neptune: 0.35, Pluto: 0.35,
+};
+
+export const LINK_COLORS: Record<LinkTone, string> = {
+    fusion: colors.sky.constellation,
+    harmony: colors.sky.harmony,
+    tension: colors.sky.tension,
+};
+
+/** Lien de synastrie : un de mes astres et un des siens forment un angle remarquable. */
+export type SkyLink = {
     mine: SkyPlanet;
     theirs: SkyPlanet;
-    /** Écart en degrés */
-    separation: number;
-    azimuth: number;
-    altitude: number;
+    aspect: AspectKind;
+    tone: LinkTone;
+    /** Écart réel le long de la route des planètes, en degrés (0 à 180) */
+    angle: number;
+    /** Écart à l'angle exact, en degrés */
+    orb: number;
+    /** Chemin d'un astre à l'autre le long de l'écliptique, à plat : x, y, z */
+    pathFlat: number[];
 };
 
 /** Les astres d'une autre personne, replacés sur MA voûte de naissance. */
 export type Companion = PlacedPlanets & {
     name: string;
-    meetings: Meeting[];
+    links: SkyLink[];
 };
 
-/** En dessous de cet écart, deux astres « se rencontrent ». */
-const MEETING_ORB = 8;
-const MAX_MEETINGS = 6;
+const MAX_LINKS = 6;
+/** Un même astre ne porte pas plus de deux liens : la liste reste variée. */
+const MAX_PER_PLANET = 2;
+const PATH_STEPS = 48;
 
 export function buildCompanion(
     model: SkyModel,
@@ -372,37 +402,88 @@ export function buildCompanion(
 ): Companion {
     const placed = placePlanets(positions, model.lst, model.latitude, model.brightStars);
 
-    const meetings: Meeting[] = [];
+    const candidates: (SkyLink & { score: number })[] = [];
     for (const mine of model.planets) {
         for (const theirs of placed.planets) {
-            const separation = Math.acos(Math.max(-1, Math.min(1, dot(mine.vec, theirs.vec)))) / DEG;
-            // Deux planètes lentes se frôlent chez tous les gens du même âge : sans intérêt.
+            // Deux planètes lentes forment le même angle chez tous les gens du même âge : sans intérêt.
             if (SLOW.includes(mine.key) && SLOW.includes(theirs.key)) continue;
-            if (separation > MEETING_ORB) continue;
-            const mid: Vec3 = [
-                mine.vec[0] + theirs.vec[0], mine.vec[1] + theirs.vec[1], mine.vec[2] + theirs.vec[2],
-            ];
-            const n = Math.hypot(mid[0], mid[1], mid[2]) || 1;
-            const unit: Vec3 = [mid[0] / n, mid[1] / n, mid[2] / n];
-            meetings.push({ mine, theirs, separation, azimuth: azimuthOf(unit), altitude: altitudeOf(unit) });
+            // Écart signé le plus court, de mon astre vers le sien, le long de l'écliptique.
+            const delta = ((theirs.eclLon - mine.eclLon + 540) % 360) - 180;
+            const angle = Math.abs(delta);
+            const aspect = ASPECTS.find((a) => Math.abs(angle - a.angle) <= a.orb);
+            if (!aspect) continue;
+            const orb = Math.abs(angle - aspect.angle);
+
+            const pathFlat: number[] = [];
+            for (let i = 0; i <= PATH_STEPS; i++) {
+                const f = i / PATH_STEPS;
+                const eq = eclipticToEquatorial(
+                    mine.eclLon + delta * f, mine.eclLat + (theirs.eclLat - mine.eclLat) * f,
+                );
+                pathFlat.push(...equatorialToLocal(eq.ra, eq.dec, model.lst, model.latitude));
+            }
+            candidates.push({
+                mine, theirs, aspect: aspect.kind, tone: aspect.tone, angle, orb, pathFlat,
+                score: (1 - (orb / aspect.orb) * 0.6) * LINK_WEIGHT[mine.key] * LINK_WEIGHT[theirs.key],
+            });
         }
     }
-    meetings.sort((a, b) => a.separation - b.separation);
+    candidates.sort((a, b) => b.score - a.score);
 
-    return { ...placed, name, meetings: meetings.slice(0, MAX_MEETINGS) };
+    const links: SkyLink[] = [];
+    const uses = new Map<string, number>();
+    for (const { score: _score, ...link } of candidates) {
+        const mineKey = `m${link.mine.key}`;
+        const theirsKey = `t${link.theirs.key}`;
+        if ((uses.get(mineKey) ?? 0) >= MAX_PER_PLANET || (uses.get(theirsKey) ?? 0) >= MAX_PER_PLANET) continue;
+        uses.set(mineKey, (uses.get(mineKey) ?? 0) + 1);
+        uses.set(theirsKey, (uses.get(theirsKey) ?? 0) + 1);
+        links.push(link);
+        if (links.length === MAX_LINKS) break;
+    }
+
+    return { ...placed, name, links };
 }
 
 /** Astres féminins en français (« ta Lune », « sa Vénus »). */
 const FEMININE: PlanetKey[] = ['Moon', 'Venus'];
 
 /** « Ta Vénus et son Mars » */
-export function meetingLabel(m: Meeting): string {
+export function linkLabel(link: SkyLink): string {
     return i18n.t('sky.meeting', {
-        your: i18n.t(FEMININE.includes(m.mine.key) ? 'sky.yourF' : 'sky.yourM'),
-        mine: m.mine.name,
-        their: i18n.t(FEMININE.includes(m.theirs.key) ? 'sky.theirF' : 'sky.theirM'),
-        theirs: m.theirs.name,
+        your: i18n.t(FEMININE.includes(link.mine.key) ? 'sky.yourF' : 'sky.yourM'),
+        mine: link.mine.name,
+        their: i18n.t(FEMININE.includes(link.theirs.key) ? 'sky.theirF' : 'sky.theirM'),
+        theirs: link.theirs.name,
     });
+}
+
+/** « Trigone · 118° d'écart » */
+export function linkMeta(link: SkyLink): string {
+    const angle = Math.round(link.angle);
+    return i18n.t(angle === 0 ? 'sky.linkMetaExact' : 'sky.linkMeta', { aspect: i18n.t(`sky.aspect.${link.aspect}`), angle });
+}
+
+/** Ce que l'angle veut dire, en clair : la géométrie d'abord, puis ce qu'elle relie. */
+export function linkSentences(link: SkyLink): { geometry: string; meaning: string } {
+    return {
+        geometry: Math.round(link.angle) === 0
+            ? i18n.t('sky.linkGeometryExact')
+            : i18n.t(`sky.linkGeometry.${link.aspect}`, { angle: Math.round(link.angle) }),
+        meaning: i18n.t(`sky.linkMeaning.${link.aspect}`, {
+            a: i18n.t(`sky.themeYour.${link.mine.key}`),
+            b: i18n.t(`sky.themeTheir.${link.theirs.key}`),
+        }),
+    };
+}
+
+/** « 3 accords · 2 frottements · 1 fusion » (les familles absentes sont omises). */
+export function linksSummary(links: SkyLink[]): string {
+    return (['harmony', 'tension', 'fusion'] as LinkTone[])
+        .map((tone) => ({ tone, count: links.filter((l) => l.tone === tone).length }))
+        .filter(({ count }) => count > 0)
+        .map(({ tone, count }) => i18n.t(`sky.toneCount.${tone}`, { count }))
+        .join(' · ');
 }
 
 // ─── Faits du ciel ─────────────────────────────────────────────────────────────

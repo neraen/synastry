@@ -605,9 +605,7 @@
     "duoButton": "Ciel à deux",
     "backButton": "Revenir à mon ciel",
     "legendYou": "Toi",
-    "duoNone": "Les astres de {{name}} traversent ton ciel sans frôler les tiens. Promène-toi pour les retrouver.",
-    "duoMeetings_one": "Vos ciels se rencontrent en un point. Touche-le pour y aller.",
-    "duoMeetings_other": "Vos ciels se rencontrent en {{count}} points. Touche une rencontre pour y aller.",
+    "duoNone": "Aucun angle marquant entre tes astres et ceux de {{name}}. Promène-toi : ses astres sont les anneaux bleus de ton ciel.",
     "pickAsk": "Qui veux-tu inviter dans ton ciel ?",
     "pickEmpty": "Calcule d'abord une compatibilité : la personne apparaîtra ici, prête à entrer dans ton ciel.",
     "duoError": "Son ciel n'a pas pu être chargé. Réessaie dans un instant.",
@@ -708,6 +706,72 @@
     "startButton": "Commencer la chasse",
     "summaryNone": "{{light}} · {{phase}} · tes dix astres sous l'horizon",
     "summary_one": "{{light}} · {{phase}} · 1 astre au-dessus de l'horizon",
-    "summary_other": "{{light}} · {{phase}} · {{count}} astres au-dessus de l'horizon"
+    "summary_other": "{{light}} · {{phase}} · {{count}} astres au-dessus de l'horizon",
+    "duoLinks_one": "Un lien relie vos deux ciels. Touche-le pour le voir se tracer dans le ciel.",
+    "duoLinks_other": "{{count}} liens relient vos deux ciels : {{summary}}. Touche un lien pour le voir se tracer dans le ciel.",
+    "linkNav": "Lien {{n}} sur {{total}}",
+    "linkPrev": "Lien précédent",
+    "linkNext": "Lien suivant",
+    "linkMeta": "{{aspect}} · {{angle}}° d'écart",
+    "aspect": {
+      "conjunction": "Conjonction",
+      "sextile": "Sextile",
+      "square": "Carré",
+      "trine": "Trigone",
+      "opposition": "Opposition"
+    },
+    "linkGeometry": {
+      "conjunction": "Vos deux astres sont côte à côte dans le ciel, à {{angle}}° l'un de l'autre : c'est une conjonction.",
+      "sextile": "{{angle}}° les séparent, un sixième du tour du ciel : c'est un sextile, un angle de bonne entente.",
+      "square": "{{angle}}° les séparent, un quart du tour du ciel : c'est un carré, un angle droit qui crée de la friction.",
+      "trine": "{{angle}}° les séparent, un tiers du tour du ciel : c'est un trigone, l'angle le plus fluide.",
+      "opposition": "{{angle}}° les séparent : ils se font face, de part et d'autre du ciel. C'est une opposition."
+    },
+    "linkMeaning": {
+      "conjunction": "{{a}} et {{b}} se confondent : sur ce terrain, vous vous reconnaissez d'emblée.",
+      "sextile": "{{a}} et {{b}} s'entendent bien : il suffit d'un petit pas pour que ça prenne.",
+      "square": "{{a}} et {{b}} se frottent : ça fait des étincelles, et ça demande des ajustements.",
+      "trine": "{{a}} et {{b}} s'accordent sans effort : entre vous, ça coule tout seul.",
+      "opposition": "{{a}} et {{b}} se font face : vous vous attirez, à condition d'accepter d'être différents."
+    },
+    "themeYour": {
+      "Sun": "Ton élan vital",
+      "Moon": "Tes émotions",
+      "Mercury": "Ta façon de penser et de parler",
+      "Venus": "Ta façon d'aimer",
+      "Mars": "Ta façon d'agir et de désirer",
+      "Jupiter": "Ta confiance",
+      "Saturn": "Tes exigences",
+      "Uranus": "Ton besoin d'indépendance",
+      "Neptune": "Ton imaginaire",
+      "Pluto": "Ta force de transformation"
+    },
+    "themeTheir": {
+      "Sun": "son élan vital",
+      "Moon": "ses émotions",
+      "Mercury": "sa façon de penser et de parler",
+      "Venus": "sa façon d'aimer",
+      "Mars": "sa façon d'agir et de désirer",
+      "Jupiter": "sa confiance",
+      "Saturn": "ses exigences",
+      "Uranus": "son besoin d'indépendance",
+      "Neptune": "son imaginaire",
+      "Pluto": "sa force de transformation"
+    },
+    "toneCount": {
+      "harmony_one": "1 accord",
+      "harmony_other": "{{count}} accords",
+      "tension_one": "1 frottement",
+      "tension_other": "{{count}} frottements",
+      "fusion_one": "1 fusion",
+      "fusion_other": "{{count}} fusions"
+    },
+    "duoPosterButton": "Créer notre poster",
+    "duoPosterHeader": "NOTRE CIEL À DEUX",
+    "duoShareButton": "Partager notre ciel",
+    "duoPosterTitle": "{{owner}} & {{name}}",
+    "duoPosterNoLinks": "Deux ciels sur une même voûte",
+    "linkMetaExact": "{{aspect}} · moins de 1° d'écart",
+    "linkGeometryExact": "Vos deux astres sont au même endroit du ciel, à moins de 1° l'un de l'autre : c'est une conjonction presque exacte."
   }
 }

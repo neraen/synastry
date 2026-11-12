@@ -63,6 +63,7 @@ export default function SkyPrototype() {
             subtitle="14 mars 1994 · 21h30 · Toulouse"
             partners={DEMO_PARTNERS}
             loadPartner={async () => DEMO_PARTNER_SKY}
+            ownerName="Léa"
             onClose={() => router.back()}
         />
     );

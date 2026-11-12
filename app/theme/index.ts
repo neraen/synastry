@@ -67,6 +67,8 @@ const colors = {
         constellation: '#e9c349',
         hidden: '#e9c349',
         companion: '#8fd3ff',
+        harmony: '#8fe3b0',
+        tension: '#ff9a8a',
         planets: {
             Sun: '#ffd76a',
             Moon: '#e6e9ff',

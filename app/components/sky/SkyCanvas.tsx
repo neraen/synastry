@@ -12,13 +12,16 @@ import { StyleSheet, View } from 'react-native';
 import { BlurStyle, Canvas, PaintStyle, Picture, Skia, StrokeCap, useClock } from '@shopify/react-native-skia';
 import Animated, {
     Easing, runOnJS, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue,
-    withDecay, withTiming, type SharedValue,
+    withDecay, withDelay, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { useTranslation } from 'react-i18next';
 import { colors, typography } from '@/theme';
-import { projectVec, scaleFor, type Companion, type SkyModel, type Vec3 } from './sky-model';
+import {
+    LINK_COLORS, altitudeOf, azimuthOf, projectVec, scaleFor,
+    type Companion, type LinkTone, type SkyLink, type SkyModel, type Vec3,
+} from './sky-model';
 
 const RAD2DEG = 180 / Math.PI;
 const FOV_MIN = 45;
@@ -31,6 +34,10 @@ const ARC_STEPS = 12;
 /** Cosinus de 7° : en dessous de cet écart, deux astres partagent leur étiquette. */
 const CLOSE_COS = Math.cos((7 * Math.PI) / 180);
 const EMPTY: number[] = [];
+const TONES: LinkTone[] = ['fusion', 'harmony', 'tension'];
+/** Le regard rejoint d'abord mon astre, puis suit le lien jusqu'au sien. */
+const LINK_TURN_MS = 900;
+const LINK_DRAW_MS = 2600;
 
 export type SkyCanvasHandle = {
     /** Tourne la caméra vers une direction (degrés). */
@@ -53,6 +60,8 @@ type Props = {
     targetIndex?: number | null;
     /** Ciel à deux : astres d'une autre personne superposés à cette voûte */
     companion?: Companion | null;
+    /** Lien de synastrie mis en avant : il se trace d'un astre à l'autre et le regard le suit */
+    link?: SkyLink | null;
     /** Masque les noms d'astres (quand une carte recouvre le ciel) */
     hideLabels?: boolean;
 };
@@ -74,7 +83,7 @@ function strokePaint(color: string, width: number, blur = 0) {
 }
 
 export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
-    { model, width, height, discoveredMask, initialAzimuth = 180, initialAltitude = 32, reveal, onTapPlanet, targetIndex = null, companion, hideLabels }, ref,
+    { model, width, height, discoveredMask, initialAzimuth = 180, initialAltitude = 32, reveal, onTapPlanet, targetIndex = null, companion, link = null, hideLabels }, ref,
 ) {
     const cx = width / 2;
     const cy = height / 2;
@@ -105,6 +114,8 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
             duoRing: strokePaint(colors.sky.companion, 1.8),
             duoGlow: fillPaint(colors.sky.companion, 10),
             meeting: fillPaint(colors.sky.constellation, 14),
+            link: TONES.map((tone) => strokePaint(LINK_COLORS[tone], 2.2)),
+            linkGlow: TONES.map((tone) => strokePaint(LINK_COLORS[tone], 8, 7)),
         };
     }, [model]);
 
@@ -117,7 +128,8 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
     const duoLineFlat = companion?.constellationFlat ?? EMPTY;
     const meetingFlat = useMemo(() => {
         const flat: number[] = [];
-        companion?.meetings.forEach((m) => {
+        // Seules les conjonctions sont un « point de rencontre » dans le ciel.
+        companion?.links.filter((m) => m.aspect === 'conjunction').forEach((m) => {
             flat.push(
                 (m.mine.vec[0] + m.theirs.vec[0]) / 2,
                 (m.mine.vec[1] + m.theirs.vec[1]) / 2,
@@ -126,6 +138,21 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
         });
         return flat;
     }, [companion]);
+
+    // Lien mis en avant : son tracé avance de 0 à 1.
+    const linkFlat = link?.pathFlat ?? EMPTY;
+    const linkTone = link ? TONES.indexOf(link.tone) : 0;
+    const linkProgress = useSharedValue(0);
+    useEffect(() => {
+        if (!link) return;
+        const start: Vec3 = [link.pathFlat[0], link.pathFlat[1], link.pathFlat[2]];
+        const delta = ((azimuthOf(start) - az.value) % 360 + 540) % 360 - 180;
+        const easing = Easing.inOut(Easing.cubic);
+        az.value = withTiming(az.value + delta, { duration: LINK_TURN_MS, easing });
+        alt.value = withTiming(Math.max(-80, Math.min(85, altitudeOf(start))), { duration: LINK_TURN_MS, easing });
+        linkProgress.value = 0;
+        linkProgress.value = withDelay(LINK_TURN_MS, withTiming(1, { duration: LINK_DRAW_MS, easing }));
+    }, [link, az, alt, linkProgress]);
 
     // Astres en conjonction serrée : on empile leurs noms au lieu de les superposer.
     const labelOffsets = useMemo(() => model.planets.map((p, i) => {
@@ -302,6 +329,37 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
             canvas.drawCircle(px, py, 6 * zoom, paints.duoRing);
         }
 
+        // Lien de synastrie : un trait le long de la route des planètes, de mon astre au sien.
+        const linkSegments = linkFlat.length / 3 - 1;
+        const linkDrawn = linkProgress.value * linkSegments;
+        if (linkSegments > 0 && linkDrawn > 0) {
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+            paints.linkGlow[linkTone].setAlphaf(0.25 + 0.15 * pulse);
+            paints.link[linkTone].setAlphaf(0.95);
+            let ax = 0, ay = 0, aOk = false;
+            for (let i = 0; i <= linkSegments && i <= Math.ceil(linkDrawn); i++) {
+                // Le dernier point s'arrête à la pointe du tracé, entre deux échantillons.
+                const f = Math.min(i, linkDrawn);
+                const j = Math.min(linkSegments - 1, Math.floor(f)) * 3;
+                const r = f - j / 3;
+                let x = linkFlat[j] + (linkFlat[j + 3] - linkFlat[j]) * r;
+                let y = linkFlat[j + 1] + (linkFlat[j + 4] - linkFlat[j + 1]) * r;
+                let z = linkFlat[j + 2] + (linkFlat[j + 5] - linkFlat[j + 2]) * r;
+                const n = Math.sqrt(x * x + y * y + z * z) || 1;
+                x /= n; y /= n; z /= n;
+                const depth = x * ca * sz + y * ca * cz + z * sa;
+                const ok = depth > -0.2;
+                const k = s / (1 + Math.max(depth, -0.9));
+                const bx = cx + (x * cz - y * sz) * k;
+                const by = cy - (-x * sa * sz - y * sa * cz + z * ca) * k;
+                if (i > 0 && ok && aOk) {
+                    canvas.drawLine(ax, ay, bx, by, paints.linkGlow[linkTone]);
+                    canvas.drawLine(ax, ay, bx, by, paints.link[linkTone]);
+                }
+                ax = bx; ay = by; aOk = ok;
+            }
+        }
+
         // Planètes : cachées = lueur qui respire ; trouvées = astre coloré.
         for (let i = 0; i < planetFlat.length / 3; i++) {
             const x = planetFlat[i * 3], y = planetFlat[i * 3 + 1], z = planetFlat[i * 3 + 2];
@@ -370,6 +428,25 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
         alt.set(alt.value + (targetAlt - alt.value) * 0.07);
     });
 
+    // Pendant le tracé d'un lien, la caméra suit sa pointe jusqu'à l'astre de l'autre.
+    useAnimatedReaction(() => linkProgress.value, (r) => {
+        const segments = linkFlat.length / 3 - 1;
+        if (segments <= 0 || r <= 0) return;
+        const pos = r * segments;
+        const i = Math.min(segments - 1, Math.floor(pos));
+        const f = pos - i;
+        const j = i * 3;
+        const x = linkFlat[j] + (linkFlat[j + 3] - linkFlat[j]) * f;
+        const y = linkFlat[j + 1] + (linkFlat[j + 4] - linkFlat[j + 1]) * f;
+        const z = linkFlat[j + 2] + (linkFlat[j + 5] - linkFlat[j + 2]) * f;
+        const n = Math.sqrt(x * x + y * y + z * z) || 1;
+        const targetAz = Math.atan2(x, y) * RAD2DEG;
+        const targetAlt = Math.max(-80, Math.min(85, Math.asin(z / n) * RAD2DEG));
+        const delta = ((targetAz - az.value) % 360 + 540) % 360 - 180;
+        az.set(az.value + delta);
+        alt.set(targetAlt);
+    });
+
     // ── Caméra ────────────────────────────────────────────────────────────────
     useImperativeHandle(ref, () => ({
         lookAt: (azimuth, altitude, duration = 1400) => {
@@ -434,6 +511,11 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, Props>(function SkyCanvas(
                     <SkyLabel key={p.key} text={p.name} vec={p.vec} az={az} alt={alt} fov={fov}
                         width={width} cx={cx} cy={cy} offsetY={labelOffsets[i]} />
                 ) : null)}
+                {link && companion && !hideLabels && (
+                    <SkyLabel key={`duo-${link.theirs.key}`} text={`${link.theirs.name} · ${companion.name}`}
+                        vec={link.theirs.vec} az={az} alt={alt} fov={fov}
+                        width={width} cx={cx} cy={cy} offsetY={-30} companion />
+                )}
             </View>
         </GestureDetector>
     );
@@ -446,13 +528,13 @@ const CARDINALS: { label: string; vec: Vec3 }[] = [
     { label: 'O', vec: [-1, 0, 0] },
 ];
 
-const LABEL_WIDTH = 96;
+const LABEL_WIDTH = 168;
 
 /** Étiquette texte accrochée à un point du ciel (suit la caméra). */
-function SkyLabel({ text, vec, az, alt, fov, width, cx, cy, offsetY, muted }: {
+function SkyLabel({ text, vec, az, alt, fov, width, cx, cy, offsetY, muted, companion }: {
     text: string; vec: Vec3;
     az: SharedValue<number>; alt: SharedValue<number>; fov: SharedValue<number>;
-    width: number; cx: number; cy: number; offsetY: number; muted?: boolean;
+    width: number; cx: number; cy: number; offsetY: number; muted?: boolean; companion?: boolean;
 }) {
     const [x, y, z] = vec;
     const style = useAnimatedStyle(() => {
@@ -464,7 +546,7 @@ function SkyLabel({ text, vec, az, alt, fov, width, cx, cy, offsetY, muted }: {
     });
     return (
         <Animated.Text pointerEvents="none" numberOfLines={1}
-            style={[styles.label, muted ? styles.labelMuted : null, style]}>
+            style={[styles.label, muted ? styles.labelMuted : null, companion ? styles.labelCompanion : null, style]}>
             {text}
         </Animated.Text>
     );
@@ -482,5 +564,8 @@ const styles = StyleSheet.create({
     },
     labelMuted: {
         color: colors.onSurfaceMuted,
+    },
+    labelCompanion: {
+        color: colors.sky.companion,
     },
 });

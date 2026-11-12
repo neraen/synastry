@@ -605,9 +605,7 @@
     "duoButton": "A sky for two",
     "backButton": "Back to my sky",
     "legendYou": "You",
-    "duoNone": "{{name}}'s planets cross your sky without brushing yours. Look around to find them.",
-    "duoMeetings_one": "Your skies meet at one point. Tap it to go there.",
-    "duoMeetings_other": "Your skies meet at {{count}} points. Tap a meeting to go there.",
+    "duoNone": "No striking angle between your planets and {{name}}'s. Look around: their planets are the blue rings in your sky.",
     "pickAsk": "Who do you want to invite into your sky?",
     "pickEmpty": "Run a compatibility first: that person will appear here, ready to step into your sky.",
     "duoError": "Their sky could not be loaded. Try again in a moment.",
@@ -708,6 +706,72 @@
     "startButton": "Start the hunt",
     "summaryNone": "{{light}} · {{phase}} · all ten planets below the horizon",
     "summary_one": "{{light}} · {{phase}} · 1 planet above the horizon",
-    "summary_other": "{{light}} · {{phase}} · {{count}} planets above the horizon"
+    "summary_other": "{{light}} · {{phase}} · {{count}} planets above the horizon",
+    "duoLinks_one": "One link connects your two skies. Tap it to watch it being drawn across the sky.",
+    "duoLinks_other": "{{count}} links connect your two skies: {{summary}}. Tap a link to watch it being drawn across the sky.",
+    "linkNav": "Link {{n}} of {{total}}",
+    "linkPrev": "Previous link",
+    "linkNext": "Next link",
+    "linkMeta": "{{aspect}} · {{angle}}° apart",
+    "aspect": {
+      "conjunction": "Conjunction",
+      "sextile": "Sextile",
+      "square": "Square",
+      "trine": "Trine",
+      "opposition": "Opposition"
+    },
+    "linkGeometry": {
+      "conjunction": "Your two planets sit side by side in the sky, {{angle}}° apart: that is a conjunction.",
+      "sextile": "They are {{angle}}° apart, a sixth of the way around the sky: a sextile, an angle of easy understanding.",
+      "square": "They are {{angle}}° apart, a quarter of the way around the sky: a square, a right angle that creates friction.",
+      "trine": "They are {{angle}}° apart, a third of the way around the sky: a trine, the most flowing angle.",
+      "opposition": "They are {{angle}}° apart: they face each other from opposite sides of the sky. That is an opposition."
+    },
+    "linkMeaning": {
+      "conjunction": "{{a}} and {{b}} merge: on this ground, you recognise each other at once.",
+      "sextile": "{{a}} and {{b}} get along well: one small step is enough for it to click.",
+      "square": "{{a}} and {{b}} rub against each other: it makes sparks, and it takes some adjusting.",
+      "trine": "{{a}} and {{b}} agree without effort: between you, it just flows.",
+      "opposition": "{{a}} and {{b}} face each other: you attract one another, as long as you accept being different."
+    },
+    "themeYour": {
+      "Sun": "Your drive",
+      "Moon": "Your emotions",
+      "Mercury": "Your way of thinking and speaking",
+      "Venus": "Your way of loving",
+      "Mars": "Your way of acting and wanting",
+      "Jupiter": "Your confidence",
+      "Saturn": "Your standards",
+      "Uranus": "Your need for independence",
+      "Neptune": "Your imagination",
+      "Pluto": "Your power to transform"
+    },
+    "themeTheir": {
+      "Sun": "their drive",
+      "Moon": "their emotions",
+      "Mercury": "their way of thinking and speaking",
+      "Venus": "their way of loving",
+      "Mars": "their way of acting and wanting",
+      "Jupiter": "their confidence",
+      "Saturn": "their standards",
+      "Uranus": "their need for independence",
+      "Neptune": "their imagination",
+      "Pluto": "their power to transform"
+    },
+    "toneCount": {
+      "harmony_one": "1 harmony",
+      "harmony_other": "{{count}} harmonies",
+      "tension_one": "1 friction",
+      "tension_other": "{{count}} frictions",
+      "fusion_one": "1 fusion",
+      "fusion_other": "{{count}} fusions"
+    },
+    "duoPosterButton": "Create our poster",
+    "duoPosterHeader": "OUR SKY FOR TWO",
+    "duoShareButton": "Share our sky",
+    "duoPosterTitle": "{{owner}} & {{name}}",
+    "duoPosterNoLinks": "Two skies on a single dome",
+    "linkMetaExact": "{{aspect}} · less than 1° apart",
+    "linkGeometryExact": "Your two planets sit at the same spot in the sky, less than 1° apart: an almost exact conjunction."
   }
 }

@@ -22,9 +22,11 @@ import { GhostButton, GlassCard, GoldButton } from '@/components/ui';
 import { SkyCanvas, type SkyCanvasHandle } from '@/components/sky/SkyCanvas';
 import { ConstellationEmblem } from '@/components/sky/ConstellationEmblem';
 import { SkyPosterSheet } from '@/components/sky/SkyPosterSheet';
+import { LinkDial } from '@/components/sky/LinkDial';
 import {
-    buildCompanion, buildSkyModel, meaningSentence, meetingLabel, planetFact, skySummary, whereSentence,
-    type Companion, type Meeting, type PlanetKey, type SkyBirth,
+    LINK_COLORS, buildCompanion, buildSkyModel, linkLabel, linkMeta, linkSentences, linksSummary,
+    meaningSentence, planetFact, skySummary, whereSentence,
+    type Companion, type PlanetKey, type SkyBirth,
 } from '@/components/sky/sky-model';
 
 /** Quelqu'un qu'on peut inviter dans son ciel */
@@ -52,6 +54,8 @@ type Props = {
     partners?: SkyPartner[];
     /** Charge les astres d'une de ces personnes ; null en cas d'échec */
     loadPartner?: (id: number) => Promise<PartnerPositions | null>;
+    /** Prénom de l'utilisateur, pour le titre du poster à deux */
+    ownerName?: string;
     /** Affiche un bouton de fermeture (écran ouvert hors des onglets) */
     onClose?: () => void;
     /** Marge basse du panneau ; par défaut la zone sûre de l'appareil */
@@ -60,7 +64,7 @@ type Props = {
 
 export function SkyExperience({
     birth, subtitle, timeKnown = true,
-    initialDiscovered = 0, initialName = null, onDiscover, onName, partners, loadPartner, onClose, bottomInset,
+    initialDiscovered = 0, initialName = null, onDiscover, onName, partners, loadPartner, ownerName, onClose, bottomInset,
 }: Props) {
     const windowSize = useWindowDimensions();
     // La voûte occupe la place réellement disponible (moins la barre d'onglets, par exemple).
@@ -92,6 +96,9 @@ export function SkyExperience({
     const [duo, setDuo] = useState<Companion | null>(null);
     const [duoLoading, setDuoLoading] = useState<number | null>(null);
     const [duoError, setDuoError] = useState(false);
+    /** Lien de synastrie ouvert (indice dans duo.links) */
+    const [linkIndex, setLinkIndex] = useState<number | null>(null);
+    const link = duo && linkIndex !== null ? duo.links[linkIndex] ?? null : null;
     const bottom = (bottomInset ?? insets.bottom) + spacing.lg;
 
     const total = model.planets.length;
@@ -169,19 +176,25 @@ export function SkyExperience({
         setDuo(companion);
         setPicking(false);
         setSelected(null);
+        setLinkIndex(null);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        const first = companion.meetings[0];
-        if (first) canvasRef.current?.lookAt(first.azimuth, first.altitude);
     };
 
-    const showMeeting = (meeting: Meeting) => {
+    /** Ouvre un lien : le ciel le trace d'un astre à l'autre (voir SkyCanvas). */
+    const showLink = (index: number) => {
         Haptics.selectionAsync();
         setSelected(null);
-        canvasRef.current?.lookAt(meeting.azimuth, meeting.altitude);
+        setLinkIndex(index);
+    };
+
+    const stepLink = (direction: 1 | -1) => {
+        if (!duo || linkIndex === null) return;
+        showLink((linkIndex + direction + duo.links.length) % duo.links.length);
     };
 
     const leaveDuo = () => {
         setDuo(null);
+        setLinkIndex(null);
         setPicking(false);
         setDuoError(false);
     };
@@ -208,6 +221,7 @@ export function SkyExperience({
                 initialAltitude={Math.max(8, moon.altitude + 12)}
                 reveal={reveal}
                 companion={duo}
+                link={posterOpen ? null : link}
                 hideLabels={phase === 'naming' || posterOpen}
                 onTapPlanet={onTapPlanet}
                 targetIndex={(phase === 'hunt' || phase === 'done') && !posterOpen ? selected : null}
@@ -281,6 +295,36 @@ export function SkyExperience({
                                     </View>
                                 )}
                             </View>
+                        ) : duo && link ? (
+                            <View>
+                                <View style={styles.nav}>
+                                    <Pressable onPress={() => stepLink(-1)} hitSlop={10} style={styles.navButton}
+                                        accessibilityRole="button" accessibilityLabel={t('sky.linkPrev')}>
+                                        <Feather name="chevron-left" size={20} color={colors.onSurface} />
+                                    </Pressable>
+                                    <Text style={styles.navCount}>{t('sky.linkNav', { n: (linkIndex ?? 0) + 1, total: duo.links.length })}</Text>
+                                    <Pressable onPress={() => stepLink(1)} hitSlop={10} style={styles.navButton}
+                                        accessibilityRole="button" accessibilityLabel={t('sky.linkNext')}>
+                                        <Feather name="chevron-right" size={20} color={colors.onSurface} />
+                                    </Pressable>
+                                    <View style={styles.flex} />
+                                    <Pressable onPress={() => setLinkIndex(null)} hitSlop={10} style={styles.navButton}
+                                        accessibilityRole="button" accessibilityLabel={t('sky.closeCard')}>
+                                        <Feather name="x" size={18} color={colors.onSurfaceMuted} />
+                                    </Pressable>
+                                </View>
+                                <View style={styles.details}>
+                                    <View style={styles.row}>
+                                        <LinkDial link={link} />
+                                        <View style={styles.flex}>
+                                            <Text style={styles.cardTitle}>{linkLabel(link)}</Text>
+                                            <Text style={[styles.cardMeta, { color: LINK_COLORS[link.tone] }]}>{linkMeta(link)}</Text>
+                                        </View>
+                                    </View>
+                                    <Text style={styles.cardBody}>{linkSentences(link).meaning}</Text>
+                                    <Text style={styles.cardNote}>{linkSentences(link).geometry}</Text>
+                                </View>
+                            </View>
                         ) : duo ? (
                             <View>
                                 <View style={styles.legend}>
@@ -290,19 +334,24 @@ export function SkyExperience({
                                     <Text style={styles.legendText}>{duo.name}</Text>
                                 </View>
                                 <Text style={styles.cardBody}>
-                                    {duo.meetings.length === 0
+                                    {duo.links.length === 0
                                         ? t('sky.duoNone', { name: duo.name })
-                                        : t('sky.duoMeetings', { count: duo.meetings.length })}
+                                        : t('sky.duoLinks', { count: duo.links.length, summary: linksSummary(duo.links) })}
                                 </Text>
-                                {duo.meetings.length > 0 && (
+                                {duo.links.length > 0 && (
                                     <View style={styles.chips}>
-                                        {duo.meetings.map((m) => (
+                                        {duo.links.map((l, i) => (
                                             <Pressable
-                                                key={`${m.mine.key}-${m.theirs.key}`}
-                                                onPress={() => showMeeting(m)}
+                                                key={`${l.mine.key}-${l.theirs.key}`}
+                                                onPress={() => showLink(i)}
                                                 style={styles.chip}
                                             >
-                                                <Text style={styles.chipText}>{meetingLabel(m)}</Text>
+                                                <View style={[styles.legendDot, { backgroundColor: LINK_COLORS[l.tone] }]} />
+                                                <Text style={styles.chipText} accessibilityLabel={linkLabel(l)}>
+                                                    <Text style={styles.chipMine}>{l.mine.name}</Text>
+                                                    {' · '}
+                                                    <Text style={styles.chipTheirs}>{l.theirs.name}</Text>
+                                                </Text>
                                             </Pressable>
                                         ))}
                                     </View>
@@ -354,8 +403,11 @@ export function SkyExperience({
                                 </View>
                             </View>
                         )}
-                        {phase === 'done' && !planet && (duo || picking) && (
+                        {phase === 'done' && !planet && !link && (duo || picking) && (
                             <View style={styles.actions}>
+                                {duo && (
+                                    <GoldButton label={t('sky.duoPosterButton')} onPress={() => setPosterOpen(true)} size="md" />
+                                )}
                                 <GhostButton label={t('sky.backButton')} onPress={leaveDuo} size="sm" />
                             </View>
                         )}
@@ -409,8 +461,13 @@ export function SkyExperience({
             {posterOpen && (
                 <SkyPosterSheet
                     model={model}
-                    title={name.trim() || t('sky.posterDefaultTitle')}
-                    subtitle={subtitle}
+                    title={duo
+                        ? ownerName
+                            ? t('sky.duoPosterTitle', { owner: ownerName, name: duo.name })
+                            : t('sky.duoTitle', { name: duo.name })
+                        : name.trim() || t('sky.posterDefaultTitle')}
+                    subtitle={duo ? linksSummary(duo.links) || t('sky.duoPosterNoLinks') : subtitle}
+                    duo={duo}
                     width={width}
                     height={height}
                     bottomInset={bottomInset ?? insets.bottom}
@@ -564,12 +621,17 @@ const styles = StyleSheet.create({
         marginTop: spacing.md,
     },
     chip: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
         paddingVertical: spacing.sm,
         paddingHorizontal: spacing.md,
         borderRadius: radius.full,
         backgroundColor: colors.surfaceContainerHigh,
     },
     chipBusy: { opacity: 0.5 },
+    chipMine: { color: colors.sky.constellation },
+    chipTheirs: { color: colors.sky.companion },
     chipText: {
         ...typography.labelMd,
         color: colors.onSurface,

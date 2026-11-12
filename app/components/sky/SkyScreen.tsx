@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@/theme';
+import { useAuth } from '@/contexts/AuthContext';
 import { ErrorState, LoadingState } from '@/components/ui';
 import {
     getBirthSky, getPartnerSky, getSynastryHistory, saveSkyProgress, type BirthSky,
@@ -45,6 +46,7 @@ function subtitleOf(sky: BirthSky, language: string): string {
 
 export default function SkyScreen() {
     const { t, i18n } = useTranslation();
+    const { user } = useAuth();
     const [sky, setSky] = useState<BirthSky | null>(null);
     // Message du serveur, ou clé de traduction pour nos propres messages.
     const [error, setError] = useState<string | null>(null);
@@ -125,6 +127,7 @@ export default function SkyScreen() {
                 onName={saveName}
                 partners={partners}
                 loadPartner={loadPartner}
+                ownerName={user?.birthProfile?.firstName}
                 bottomInset={0}
             />
         );
