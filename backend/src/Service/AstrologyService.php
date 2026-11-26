@@ -158,7 +158,9 @@ class AstrologyService
      * Enregistre l'avancement de « Ton Ciel ».
      * - $discovered : astres trouvés (masque de bits) ; on ne fait qu'en ajouter,
      *   un appel en retard ne peut donc pas effacer une découverte.
-     * - $name : nom de la constellation, accepté une fois les dix astres trouvés.
+     * - $name : nom de la constellation. Accepté sans condition de découverte :
+     *   depuis que la chasse aux astres a disparu, la constellation est tracée
+     *   d'emblée et l'appli n'envoie plus $discovered.
      */
     public function saveSkyProgress(User $user, ?int $discovered, ?string $name): array
     {
@@ -178,9 +180,6 @@ class AstrologyService
             $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
             if ($name === '') {
                 return ['success' => false, 'error' => 'Constellation name cannot be empty'];
-            }
-            if ($birthProfile->getSkyDiscovered() !== self::SKY_ALL_FOUND) {
-                return ['success' => false, 'error' => 'Find all ten bodies before naming the constellation'];
             }
             $birthProfile->setConstellationName(mb_substr($name, 0, self::CONSTELLATION_NAME_MAX));
         }

@@ -191,9 +191,18 @@ class AstrologyServiceTest extends TestCase
         $this->assertSame(0b0000000001, $result['discovered']);
     }
 
-    public function testConstellationNameRefusedBeforeAllBodiesFound()
+    public function testConstellationNameAcceptedWithoutDiscoveries()
     {
-        $result = $this->service->saveSkyProgress($this->profileWithSky(0b0111111111), null, 'L\'Hirondelle');
+        // La chasse aux astres a disparu : l'appli n'envoie plus aucune découverte.
+        $result = $this->service->saveSkyProgress($this->profileWithSky(0), null, 'L\'Hirondelle');
+
+        $this->assertTrue($result['success']);
+        $this->assertSame('L\'Hirondelle', $result['constellationName']);
+    }
+
+    public function testBlankConstellationNameRefused()
+    {
+        $result = $this->service->saveSkyProgress($this->profileWithSky(0), null, "   ");
 
         $this->assertFalse($result['success']);
     }
