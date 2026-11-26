@@ -238,7 +238,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setPremiumUntil(?\DateTimeInterface $premiumUntil): static
     {
-        $this->premiumUntil = $premiumUntil;
+        // Doctrine's datetime column stores no timezone and hydrates using PHP's
+        // default timezone. Normalize the instant before writing, otherwise an
+        // RC expiry in UTC is read back as Paris time (one/two hours earlier).
+        $this->premiumUntil = $premiumUntil === null ? null : \DateTime::createFromInterface($premiumUntil)
+            ->setTimezone(new \DateTimeZone(date_default_timezone_get()));
         return $this;
     }
 

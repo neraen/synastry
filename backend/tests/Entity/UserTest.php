@@ -8,6 +8,30 @@ use PHPUnit\Framework\TestCase;
 
 class UserTest extends TestCase
 {
+    public function testPremiumSurvivesDatabaseRoundTripWithUtcExpiry(): void
+    {
+        $previousTimezone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Paris');
+        try {
+            $type = \Doctrine\DBAL\Types\Type::getType('datetime');
+            $platform = new \Doctrine\DBAL\Platforms\MySQLPlatform();
+            foreach (['+5 minutes', '-5 minutes'] as $relativeExpiry) {
+                $expiry = new \DateTimeImmutable($relativeExpiry, new \DateTimeZone('UTC'));
+                $user = new User();
+                $user->setIsPremium(true)->setPremiumUntil($expiry);
+                $expectedPremium = $user->isPremium();
+                $stored = $type->convertToDatabaseValue($user->getPremiumUntil(), $platform);
+                $reloaded = $type->convertToPHPValue($stored, $platform);
+                $this->assertSame($expiry->getTimestamp(), $reloaded->getTimestamp());
+                $user->setPremiumUntil($reloaded);
+                $this->assertSame($expectedPremium, $user->isPremium());
+                $this->assertSame('UTC', $expiry->getTimezone()->getName());
+            }
+        } finally {
+            date_default_timezone_set($previousTimezone);
+        }
+    }
+
     public function testGetRolesAlwaysIncludesUserRole()
     {
         $user = new User();
