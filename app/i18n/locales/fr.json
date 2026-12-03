@@ -277,7 +277,9 @@
     "sectionOverview": "APERÇU",
     "sectionLove": "AMOUR",
     "sectionEnergy": "ÉNERGIE",
-    "sectionAdvice": "CONSEIL"
+    "sectionAdvice": "CONSEIL",
+    "feedbackLabel": "Avez-vous aimé ce contenu ?",
+    "loaderHint": "L'horoscope observe le dialogue entre les planètes d'aujourd'hui et votre thème de naissance, pour vous offrir des clés de compréhension au fil des jours."
   },
   "history": {
     "title": "Historique",
@@ -420,7 +422,8 @@
     "mirrorTab": "Miroir",
     "calendarNoAspects": "Aucun aspect majeur ce jour",
     "calendarLoadError": "Impossible de charger le calendrier.",
-    "orbLabel": "orbe"
+    "orbLabel": "orbe",
+    "todayTab": "Aujourd'hui"
   },
   "explore": {
     "comingSoon": "Bientôt disponible",
@@ -559,13 +562,20 @@
         "Transits",
         "Miroir temporel"
       ],
-      "cta": "Compris !"
+      "cta": "Compris !",
+      "featureDescs": [
+        "Ta carte du ciel à la minute près. Planètes, signes, maisons et aspects, le tout interactif.",
+        "La synastrie : comment deux thèmes dialoguent. Forces, tensions et clés de relation.",
+        "Ce que le ciel actuel active dans ton thème. Périodes-clés, fenêtres d'action.",
+        "Une lecture comparée : passé · présent · futur, pour suivre ton évolution."
+      ]
     },
     "birth": {
       "title": "Ton thème natal",
       "subtitle": "Ces données permettent de calculer tes transits personnels et ton thème natal précis.",
       "cta": "Continuer",
-      "skip": "Passer pour l'instant"
+      "skip": "Passer pour l'instant",
+      "stepBadge": "Étape {{step}} / {{total}}"
     },
     "done": {
       "title": "Tout est prêt",
@@ -786,5 +796,13 @@
       "Neptune": "rêve",
       "Pluto": "transformation"
     }
+  },
+  "portrait": {
+    "tabPortrait": "Portrait astral",
+    "tabWheel": "Carte du ciel",
+    "title": "Votre Portrait Astral",
+    "subtitle": "Vos positions planétaires au moment exact de votre naissance.",
+    "guideWheel": "Guide : carte du ciel",
+    "guideNatal": "Guide : thème natal"
   }
 }

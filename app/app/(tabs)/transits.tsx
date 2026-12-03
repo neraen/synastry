@@ -1,5 +1,6 @@
 /**
- * Transits Screen
+ * Transits Screen (onglet ☀️ « Aujourd'hui »)
+ * - "Today" tab: horoscope du jour (DailyHoroscopeContent), onglet par défaut
  * - "Upcoming" tab: AI-generated transit predictions (timeline)
  * - "Calendar" tab: month calendar with color-coded aspect dots per day
  */
@@ -30,7 +31,8 @@ import { GlassCard, GoldButton, GhostButton, FormattedText, TabHeader, HelpModal
 import { LoaderOrbitTrio, LoaderSaturn } from '@/components/loaders';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePremium } from '@/hooks/usePremium';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { DailyHoroscopeContent } from '@/components/horoscope/DailyHoroscopeContent';
 import {
     getUpcomingTransits,
     getCalendarTransits,
@@ -1070,8 +1072,15 @@ export default function TransitsScreen() {
     const userId = user?.id;
     const locale = i18n.language?.startsWith('fr') ? 'fr' : 'en';
 
-    // Tab state
-    const [activeTab, setActiveTab] = useState<'timeline' | 'calendar' | 'mirror'>('timeline');
+    // Tab state — « Aujourd'hui » par défaut ; ?tab=… permet d'ouvrir un onglet précis
+    type InnerTab = 'today' | 'timeline' | 'calendar' | 'mirror';
+    const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
+    const isInnerTab = (v: unknown): v is InnerTab =>
+        v === 'today' || v === 'timeline' || v === 'calendar' || v === 'mirror';
+    const [activeTab, setActiveTab] = useState<InnerTab>(isInnerTab(tabParam) ? tabParam : 'today');
+    useEffect(() => {
+        if (isInnerTab(tabParam)) setActiveTab(tabParam);
+    }, [tabParam]);
 
     const rootRef = useRef<View>(null);
     const tabsRef = useRef<View>(null);
@@ -1131,7 +1140,10 @@ export default function TransitsScreen() {
         }
     }, [transits.length, t]);
 
-    useEffect(() => { loadTimeline(); }, [loadTimeline]);
+    // Chargé seulement à l'ouverture de l'onglet « Transits » (évite un appel à chaque horoscope du jour)
+    useEffect(() => {
+        if (activeTab === 'timeline') loadTimeline();
+    }, [activeTab, loadTimeline]);
 
     // ── Load calendar month ──
     const loadCalendar = useCallback(async (year: number, month: number) => {
@@ -1233,7 +1245,63 @@ export default function TransitsScreen() {
                         ) : undefined
                     }
                 >
+                    {/* Tab toggle */}
+                    <View style={styles.tabToggleWrap}>
+                        <View ref={tabsRef} style={styles.tabToggle}>
+                            <View style={styles.tabBtnWrap}>
+                                <Pressable
+                                    style={[styles.tabBtn, activeTab === 'today' && styles.tabBtnActive]}
+                                    onPress={() => setActiveTab('today')}
+                                >
+                                    <Text
+                                        style={[styles.tabBtnText, activeTab === 'today' && styles.tabBtnTextActive]}
+                                        numberOfLines={1}
+                                        adjustsFontSizeToFit
+                                    >
+                                        {t('transits.todayTab')}
+                                    </Text>
+                                </Pressable>
+                            </View>
+                            <View style={styles.tabBtnWrap}>
+                                <Pressable
+                                    style={[styles.tabBtn, activeTab === 'timeline' && styles.tabBtnActive]}
+                                    onPress={() => setActiveTab('timeline')}
+                                >
+                                    <Text style={[styles.tabBtnText, activeTab === 'timeline' && styles.tabBtnTextActive]} numberOfLines={1} adjustsFontSizeToFit>
+                                        {t('transits.timelineTab')}
+                                    </Text>
+                                </Pressable>
+                            </View>
+                            <View style={styles.tabBtnWrap}>
+                                <Pressable
+                                    style={[styles.tabBtn, activeTab === 'calendar' && styles.tabBtnActive]}
+                                    onPress={() => setActiveTab('calendar')}
+                                >
+                                    <Text style={[styles.tabBtnText, activeTab === 'calendar' && styles.tabBtnTextActive]} numberOfLines={1} adjustsFontSizeToFit>
+                                        {t('transits.calendarTab')}
+                                    </Text>
+                                </Pressable>
+                            </View>
+                            <View style={styles.tabBtnWrap}>
+                                <Pressable
+                                    style={[styles.tabBtn, activeTab === 'mirror' && styles.tabBtnActive]}
+                                    onPress={() => setActiveTab('mirror')}
+                                >
+                                    <Text style={[styles.tabBtnText, activeTab === 'mirror' && styles.tabBtnTextActive]} numberOfLines={1} adjustsFontSizeToFit>
+                                        {t('transits.mirrorTab')}
+                                    </Text>
+                                </Pressable>
+                            </View>
+                        </View>
+                        <View>
+                            <Pressable onPress={() => setHelpVisible(true)} hitSlop={12} style={styles.helpBtn}>
+                                <Feather name="help-circle" size={18} color={colors.onSurfaceMuted} />
+                            </Pressable>
+                        </View>
+                    </View>
+
                     {/* Hero — dynamic per tab */}
+                    {activeTab !== 'today' && (
                     <View style={styles.hero}>
                         <Text style={styles.heroTitle}>
                             {activeTab === 'timeline' ? t('transits.heroTitle')
@@ -1246,62 +1314,10 @@ export default function TransitsScreen() {
                              : t('transits.mirrorHeroSubtitle')}
                         </Text>
                     </View>
+                    )}
 
-                    {/* Tab toggle */}
-                    <View style={styles.tabToggleWrap}>
-                        <View ref={tabsRef} style={styles.tabToggle}>
-                            <View style={styles.tabBtnWrap}>
-                                <Pressable
-                                    style={[styles.tabBtn, activeTab === 'timeline' && styles.tabBtnActive]}
-                                    onPress={() => setActiveTab('timeline')}
-                                >
-                                    <Feather
-                                        name="zap"
-                                        size={13}
-                                        color={activeTab === 'timeline' ? colors.surfaceLowest : colors.onSurfaceMuted}
-                                    />
-                                    <Text style={[styles.tabBtnText, activeTab === 'timeline' && styles.tabBtnTextActive]}>
-                                        {t('transits.timelineTab')}
-                                    </Text>
-                                </Pressable>
-                            </View>
-                            <View style={styles.tabBtnWrap}>
-                                <Pressable
-                                    style={[styles.tabBtn, activeTab === 'calendar' && styles.tabBtnActive]}
-                                    onPress={() => setActiveTab('calendar')}
-                                >
-                                    <Feather
-                                        name="calendar"
-                                        size={13}
-                                        color={activeTab === 'calendar' ? colors.surfaceLowest : colors.onSurfaceMuted}
-                                    />
-                                    <Text style={[styles.tabBtnText, activeTab === 'calendar' && styles.tabBtnTextActive]}>
-                                        {t('transits.calendarTab')}
-                                    </Text>
-                                </Pressable>
-                            </View>
-                            <View style={styles.tabBtnWrap}>
-                                <Pressable
-                                    style={[styles.tabBtn, activeTab === 'mirror' && styles.tabBtnActive]}
-                                    onPress={() => setActiveTab('mirror')}
-                                >
-                                    <Feather
-                                        name="clock"
-                                        size={13}
-                                        color={activeTab === 'mirror' ? colors.surfaceLowest : colors.onSurfaceMuted}
-                                    />
-                                    <Text style={[styles.tabBtnText, activeTab === 'mirror' && styles.tabBtnTextActive]}>
-                                        {t('transits.mirrorTab')}
-                                    </Text>
-                                </Pressable>
-                            </View>
-                        </View>
-                        <View>
-                            <Pressable onPress={() => setHelpVisible(true)} hitSlop={12} style={styles.helpBtn}>
-                                <Feather name="help-circle" size={18} color={colors.onSurfaceMuted} />
-                            </Pressable>
-                        </View>
-                    </View>
+                    {/* ── Today tab (horoscope du jour) ── */}
+                    {activeTab === 'today' && <DailyHoroscopeContent />}
 
                     {/* ── Timeline tab ── */}
                     {activeTab === 'timeline' && (
@@ -1569,7 +1585,7 @@ const styles = StyleSheet.create({
     hero: {
         paddingHorizontal: spacing.xl,
         paddingTop: spacing.xl,
-        marginBottom: spacing.xl,
+        marginBottom: spacing.xxl,
     },
     heroTitle: {
         fontFamily: fonts.display.bold,
@@ -1589,7 +1605,7 @@ const styles = StyleSheet.create({
     // Tab toggle
     tabToggleWrap: {
         paddingHorizontal: spacing.xl,
-        marginBottom: spacing.xxl,
+        marginTop: spacing.lg,
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.sm,
@@ -1610,7 +1626,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: spacing.xs,
-        paddingHorizontal: spacing.md,
+        paddingHorizontal: spacing.xs,
         paddingVertical: 8,
         borderRadius: radius.full,
     },

@@ -9,7 +9,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import i18n from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { GlassCard, GoldButton, GhostButton, TabHeader, HelpModal, NoBirthProfileCard, Starfield } from '@/components/ui';
 import { FullPageLoader } from '@/components/loaders';
@@ -64,6 +64,8 @@ let selfHealAttempted = false;
 
 export default function HoroscopeTab() {
     const router = useRouter();
+    const { t, i18n } = useTranslation();
+    const isFr = i18n.language?.startsWith('fr') ?? true;
     const { isAuthenticated, user, isLoading: isAuthLoading } = useAuth();
 
     const [isLoading, setIsLoading] = useState(true);
@@ -87,10 +89,10 @@ export default function HoroscopeTab() {
                 setChart(response.chart);
                 setHouseCusps(response.houseCusps ?? null);
             } else {
-                setError(response.error || 'Erreur de chargement du thème natal');
+                setError(response.error || t('horoscope.chartError'));
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+            setError(err instanceof Error ? err.message : t('horoscope.unknownError'));
         } finally {
             setIsLoading(false);
         }
@@ -120,8 +122,8 @@ export default function HoroscopeTab() {
             <View style={styles.screen}>
                 <SafeAreaView style={styles.safeArea} edges={['top']}>
                     <View style={styles.centered}>
-                        <Text style={styles.emptyText}>Connectez-vous pour accéder à votre thème natal.</Text>
-                        <GoldButton label="Se connecter" onPress={() => router.push('/login')} />
+                        <Text style={styles.emptyText}>{t('horoscope.loginPrompt')}</Text>
+                        <GoldButton label={t('horoscope.loginBtn')} onPress={() => router.push('/login')} />
                     </View>
                 </SafeAreaView>
             </View>
@@ -154,7 +156,7 @@ export default function HoroscopeTab() {
                         >
                             <View style={[styles.chipDot, view !== 'portrait' && styles.chipDotDim]} />
                             <Text style={[styles.chipText, view === 'portrait' && styles.chipTextActive]}>
-                                Portrait astral
+                                {t('portrait.tabPortrait')}
                             </Text>
                         </Pressable>
                         <Pressable
@@ -169,7 +171,7 @@ export default function HoroscopeTab() {
                                 color={view === 'wheel' ? colors.primary : colors.onSurfaceMuted}
                             />
                             <Text style={[styles.chipText, view === 'wheel' && styles.chipTextActive]}>
-                                Carte du ciel
+                                {t('portrait.tabWheel')}
                             </Text>
                         </Pressable>
                         <Pressable onPress={() => setHelpVisible(true)} hitSlop={12}>
@@ -180,9 +182,9 @@ export default function HoroscopeTab() {
                     {/* ── Title (portrait) ────────────────────────────────────── */}
                     {view === 'portrait' && (
                         <>
-                            <Text style={styles.title}>Votre Portrait Astral</Text>
+                            <Text style={styles.title}>{t('portrait.title')}</Text>
                             <Text style={styles.subtitle}>
-                                Vos positions planétaires au moment exact de votre naissance.
+                                {t('portrait.subtitle')}
                             </Text>
                         </>
                     )}
@@ -193,7 +195,7 @@ export default function HoroscopeTab() {
                             <GlassCard opacity="low" radius="xl">
                                 <Text style={styles.errorText}>{error}</Text>
                                 <View style={{ marginTop: spacing.lg }}>
-                                    <GhostButton label="Réessayer" onPress={() => loadChart()} />
+                                    <GhostButton label={t('horoscope.retry')} onPress={() => loadChart()} />
                                 </View>
                             </GlassCard>
                         </View>
@@ -207,14 +209,14 @@ export default function HoroscopeTab() {
                     {/* ── Interpretation CTA ───────────────────────────────────── */}
                     {view === 'portrait' && chart && (
                         <View style={styles.section}>
-                            <Text style={styles.sectionLabel}>INTERPRÉTATION</Text>
+                            <Text style={styles.sectionLabel}>{t('horoscope.interpretation')}</Text>
                             <GlassCard opacity="low" radius="xl">
                                 <Text style={styles.interpGuide}>
-                                    Explorez les positions de vos planètes au moment de votre naissance. Chaque planète révèle une facette de votre personnalité et de votre chemin de vie.
+                                    {t('horoscope.chartGuide')}
                                 </Text>
                                 <View style={{ marginTop: spacing.xl }}>
                                     <GoldButton
-                                        label="Voir mon profil astro détaillé"
+                                        label={t('horoscope.showDetailedProfile')}
                                         onPress={() => router.push('/natal-chart-analysis')}
                                         rightIcon
                                     />
@@ -235,10 +237,8 @@ export default function HoroscopeTab() {
             <HelpModal
                 visible={helpVisible}
                 onClose={() => setHelpVisible(false)}
-                title={view === 'wheel'
-                    ? 'Guide — Carte du ciel'
-                    : i18n.language === 'fr' ? 'Guide — Thème natal' : 'Guide — Natal Chart'}
-                sections={view === 'wheel' ? WHEEL_HELP : HOROSCOPE_HELP(i18n.language === 'fr')}
+                title={view === 'wheel' ? t('portrait.guideWheel') : t('portrait.guideNatal')}
+                sections={view === 'wheel' ? WHEEL_HELP : HOROSCOPE_HELP(isFr)}
             />
             <FullPageLoader visible={isAuthLoading || isLoading} variant="natal" />
         </View>

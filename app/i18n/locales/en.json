@@ -277,7 +277,9 @@
     "sectionOverview": "OVERVIEW",
     "sectionLove": "LOVE",
     "sectionEnergy": "ENERGY",
-    "sectionAdvice": "GUIDANCE"
+    "sectionAdvice": "GUIDANCE",
+    "feedbackLabel": "Did you enjoy this reading?",
+    "loaderHint": "Your horoscope reads the dialogue between today's planets and your birth chart, to give you keys for understanding each day."
   },
   "history": {
     "title": "History",
@@ -420,7 +422,8 @@
     "mirrorTab": "Mirror",
     "calendarNoAspects": "No major aspects today",
     "calendarLoadError": "Unable to load calendar.",
-    "orbLabel": "orb"
+    "orbLabel": "orb",
+    "todayTab": "Today"
   },
   "explore": {
     "comingSoon": "Coming soon",
@@ -552,20 +555,27 @@
     "helpTip": {
       "badge": "BUILT-IN GUIDE",
       "title": "Help is everywhere",
-      "description": "On every page, a ? button gives you explanations for what you're seeing — symbols, scores, aspects, all decoded.",
+      "description": "On every page, a ? button explains what you're seeing: symbols, scores, aspects, all decoded.",
       "mockPages": [
         "Natal chart",
         "Compatibility",
         "Transits",
         "Time mirror"
       ],
-      "cta": "Got it!"
+      "cta": "Got it!",
+      "featureDescs": [
+        "Your sky map, down to the minute. Planets, signs, houses and aspects, all interactive.",
+        "Synastry: how two charts talk to each other. Strengths, tensions and keys to the relationship.",
+        "What today's sky activates in your chart. Key periods, windows for action.",
+        "A side-by-side reading: past · present · future, to follow how you evolve."
+      ]
     },
     "birth": {
       "title": "Your natal chart",
       "subtitle": "This data is used to calculate your personal transits and precise natal chart.",
       "cta": "Continue",
-      "skip": "Skip for now"
+      "skip": "Skip for now",
+      "stepBadge": "Step {{step}} / {{total}}"
     },
     "done": {
       "title": "You're all set",
@@ -786,5 +796,13 @@
       "Neptune": "dreams",
       "Pluto": "transformation"
     }
+  },
+  "portrait": {
+    "tabPortrait": "Astral portrait",
+    "tabWheel": "Sky chart",
+    "title": "Your Astral Portrait",
+    "subtitle": "Your planetary positions at the exact moment of your birth.",
+    "guideWheel": "Guide: sky chart",
+    "guideNatal": "Guide: natal chart"
   }
 }

@@ -725,12 +725,7 @@ function StepGuide({ onContinue }: { onContinue: () => void }) {
         'refresh-cw',
         'clock',
     ];
-    const featureDescs = [
-        'Ta carte du ciel à la minute près. Planètes, signes, maisons et aspects, le tout interactif.',
-        'La synastrie : comment deux thèmes dialoguent. Forces, tensions et clés de relation.',
-        "Ce que le ciel actuel active dans ton thème. Périodes-clés, fenêtres d'action.",
-        'Une lecture comparée : passé · présent · futur, pour suivre ton évolution.',
-    ];
+    const featureDescs = t('onboarding.helpTip.featureDescs', { returnObjects: true }) as string[];
 
     return (
         <View style={s.screenRoot}>
@@ -880,7 +875,7 @@ function StepBirthProfile({
             >
                 <View style={s.chipWrap}>
                     <View style={s.chip}>
-                        <Text style={s.chipText}>Étape 3 / 4</Text>
+                        <Text style={s.chipText}>{t('onboarding.birth.stepBadge', { step: 3, total: 4 })}</Text>
                     </View>
                 </View>
                 <Text style={s.h1}>{t('onboarding.birth.title')}</Text>

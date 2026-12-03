@@ -114,10 +114,11 @@ function handleNotificationNavigation(
 
     switch (data.screen) {
         case 'transits':
-            router.push('/(tabs)/transits');
+            router.push('/(tabs)/transits?tab=timeline');
             break;
         case 'horoscope':
-            router.push('/(tabs)/horoscope');
+            // Rappel quotidien : l'horoscope du jour (onglet ☀️), pas le portrait natal
+            router.push('/(tabs)/transits?tab=today');
             break;
         case 'compatibility':
             router.push('/(tabs)/compatibility');

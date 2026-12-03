@@ -73,8 +73,9 @@ export default function TabsLayout() {
                     ),
                 }}
             />
+            {/* ☀️ Aujourd'hui : horoscope du jour + transits à venir + calendrier + miroir */}
             <Tabs.Screen
-                name="daily-horoscope"
+                name="transits"
                 options={{
                     tabBarIcon: ({ focused }) => (
                         <TabIcon name="sun" focused={focused} />
@@ -105,14 +106,7 @@ export default function TabsLayout() {
                     ),
                 }}
             />
-            <Tabs.Screen
-                name="transits"
-                options={{
-                    tabBarIcon: ({ focused }) => (
-                        <TabIcon name="zap" focused={focused} />
-                    ),
-                }}
-            />
+            <Tabs.Screen name="daily-horoscope" options={{ href: null }} />
             <Tabs.Screen name="mirror" options={{ href: null }} />
             <Tabs.Screen name="history" options={{ href: null }} />
             <Tabs.Screen name="profile" options={{ href: null }} />
