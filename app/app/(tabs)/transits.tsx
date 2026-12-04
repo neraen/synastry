@@ -1092,6 +1092,13 @@ export default function TransitsScreen() {
         if (activeTab === 'mirror') setMirrorEverVisited(true);
     }, [activeTab]);
 
+    // Horoscope du jour : monté à la 1re visite puis gardé (masqué) pour ne pas
+    // le recharger depuis le serveur à chaque retour sur « Aujourd'hui »
+    const [todayEverVisited, setTodayEverVisited] = useState(activeTab === 'today');
+    useEffect(() => {
+        if (activeTab === 'today') setTodayEverVisited(true);
+    }, [activeTab]);
+
     // Timeline state
     const [transits, setTransits] = useState<UpcomingTransit[]>([]);
     const [tlLoading, setTlLoading] = useState(true);
@@ -1317,7 +1324,11 @@ export default function TransitsScreen() {
                     )}
 
                     {/* ── Today tab (horoscope du jour) ── */}
-                    {activeTab === 'today' && <DailyHoroscopeContent />}
+                    {todayEverVisited && (
+                        <View style={{ display: activeTab === 'today' ? 'flex' : 'none' }}>
+                            <DailyHoroscopeContent />
+                        </View>
+                    )}
 
                     {/* ── Timeline tab ── */}
                     {activeTab === 'timeline' && (
