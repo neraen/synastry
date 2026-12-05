@@ -51,7 +51,7 @@ const SECTION_HELP: Record<string, HelpSection[]> = {
             { symbol: 'Asc', symbolColor: colors.primary, name: 'Ascendant',
               description: "Le signe qui se levait à l'horizon à votre naissance. C'est votre première impression, votre style spontané, le masque par lequel vous abordez le monde." },
             { name: "Maître de l'Asc", symbolColor: colors.primary,
-              description: "La planète qui gouverne votre signe ascendant. Sa position affine la manière dont vous incarnez votre identité au quotidien — un fil conducteur de votre thème." },
+              description: "La planète qui gouverne votre signe ascendant. Sa position affine la manière dont vous incarnez votre identité au quotidien, un fil conducteur de votre thème." },
         ],
     }],
     emotions: [{
@@ -59,7 +59,7 @@ const SECTION_HELP: Record<string, HelpSection[]> = {
         title: 'Émotions',
         items: [
             { name: 'Pourquoi ces points ?', symbolColor: colors.primary,
-              description: "Votre vie affective se lit à travers votre Lune — votre paysage intérieur — et la maison 4, qui ancre vos racines et votre besoin de sécurité." },
+              description: "Votre vie affective se lit à travers votre Lune (votre paysage intérieur) et la maison 4, qui ancre vos racines et votre besoin de sécurité." },
             { symbol: '☽', symbolColor: MOON, name: 'Lune',
               description: "Vos émotions, vos besoins affectifs, votre mémoire et votre façon de chercher du réconfort. C'est votre monde intime, souvent invisible aux autres." },
             { symbol: '⌂', symbolColor: HOUSE, name: 'Maison 4',
@@ -71,7 +71,7 @@ const SECTION_HELP: Record<string, HelpSection[]> = {
         title: 'Mental',
         items: [
             { name: 'Pourquoi ces points ?', symbolColor: colors.primary,
-              description: "Votre façon de penser et de communiquer s'éclaire avec Mercure — l'esprit — et la maison 3, le terrain des échanges et de l'apprentissage." },
+              description: "Votre façon de penser et de communiquer s'éclaire avec Mercure (l'esprit) et la maison 3, le terrain des échanges et de l'apprentissage." },
             { symbol: '☿', symbolColor: colors.primary, name: 'Mercure',
               description: "Votre intelligence, votre curiosité et votre manière de parler, d'écrire et de raisonner. C'est le filtre par lequel vous comprenez le monde." },
             { symbol: '⌂', symbolColor: HOUSE, name: 'Maison 3',
@@ -115,7 +115,7 @@ const SECTION_HELP: Record<string, HelpSection[]> = {
         title: 'Mission de vie',
         items: [
             { name: 'Pourquoi ces points ?', symbolColor: colors.primary,
-              description: "Votre direction de vie se lit sur l'axe des Nœuds lunaires — d'où vous venez (Sud) vers où vous allez (Nord) — soutenu par Saturne, qui structure ce chemin de maturation." },
+              description: "Votre direction de vie se lit sur l'axe des Nœuds lunaires, d'où vous venez (Sud) vers où vous allez (Nord), soutenu par Saturne, qui structure ce chemin de maturation." },
             { symbol: '☊', symbolColor: colors.primary, name: 'Nœud Nord',
               description: "Votre cap karmique : les qualités à développer et la direction qui vous fait grandir, même si elle demande de sortir de votre zone de confort." },
             { symbol: '☋', symbolColor: colors.onSurfaceMuted, name: 'Nœud Sud',

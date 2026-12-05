@@ -198,7 +198,7 @@
     },
     "badge": "ANALYSE DE COMPATIBILITÉ",
     "formTitle": "Calculez votre\ncompatibilité",
-    "formSubtitle": "Votre compatibilité en détail — au-delà des signes solaires.",
+    "formSubtitle": "Votre compatibilité en détail, au-delà des signes solaires.",
     "partnerNamePlaceholder": "Ex : Marie",
     "birthDateLabel": "Date de naissance",
     "birthTimeLabel": "Heure de naissance",
@@ -244,7 +244,7 @@
     "interpretationCta": "Obtenez une interprétation personnalisée de votre thème natal par l'IA.",
     "getInterpretation": "OBTENIR L'INTERPRÉTATION",
     "showDetailedProfile": "Voir mon profil astro détaillé",
-    "astralPortraitDesc": "Découvrez votre portrait astral complet — vos planètes, votre élément dominant et vos affinités cosmiques.",
+    "astralPortraitDesc": "Découvrez votre portrait astral complet : vos planètes, votre élément dominant et vos affinités cosmiques.",
     "astralPortraitBtn": "Voir le profil astro",
     "chartGuide": "Explorez les positions de vos planètes au moment de votre naissance. Chaque planète révèle une facette de votre personnalité et de votre chemin de vie.",
     "interpretationLoading": "Analyse en cours…",
@@ -539,11 +539,11 @@
         },
         {
           "title": "Ton prénom",
-          "desc": "Optionnel — utilisé uniquement pour personnaliser les messages de Lyra."
+          "desc": "Optionnel, utilisé uniquement pour personnaliser les messages de Lyra."
         },
         {
           "title": "Tes données de naissance",
-          "desc": "Date, heure et lieu — pour calculer ton thème natal et tes transits."
+          "desc": "Date, heure et lieu, pour calculer ton thème natal et tes transits."
         }
       ],
       "thirdParties": "Tes données de naissance sont transmises à OpenAI pour générer tes analyses astrologiques. Elles ne sont jamais revendues, jamais utilisées à des fins publicitaires, ni partagées avec un autre tiers.",
@@ -555,7 +555,7 @@
     "helpTip": {
       "badge": "GUIDE INTÉGRÉ",
       "title": "L'aide est partout",
-      "description": "Sur chaque page, un bouton ? te donne des explications sur ce que tu vois — symboles, scores, aspects, tout est décrypté.",
+      "description": "Sur chaque page, un bouton ? te donne des explications sur ce que tu vois : symboles, scores, aspects, tout est décrypté.",
       "mockPages": [
         "Thème natal",
         "Compatibilité",
@@ -595,7 +595,7 @@
     "step3Title": "Calendrier astral",
     "step3Body": "Visualisez vos aspects planétaires jour par jour. Les points colorés indiquent le type d'aspect actif. Touchez un jour pour voir le détail et obtenir une interprétation.",
     "step4Title": "Miroir Temporel",
-    "step4Body": "Glissez le curseur pour explorer vos transits à n'importe quel âge — passé ou futur. Idéal pour comprendre les périodes marquantes de votre vie.",
+    "step4Body": "Glissez le curseur pour explorer vos transits à n'importe quel âge, passé ou futur. Idéal pour comprendre les périodes marquantes de votre vie.",
     "step5Title": "Guide astrologique",
     "step5Body": "Vous ne connaissez pas un terme ? Ce bouton ouvre un guide complet avec l'explication de chaque aspect et planète.",
     "next": "Suivant",

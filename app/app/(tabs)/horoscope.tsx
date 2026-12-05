@@ -15,7 +15,7 @@ import { GlassCard, GoldButton, GhostButton, TabHeader, HelpModal, NoBirthProfil
 import { FullPageLoader } from '@/components/loaders';
 import type { HelpSection } from '@/components/ui';
 import { AstralHero } from '@/components/astral/AstralHero';
-import { NatalWheelView, WHEEL_HELP } from '@/components/natal-wheel/NatalWheelView';
+import { NatalWheelView, getWheelHelp } from '@/components/natal-wheel/NatalWheelView';
 import { getNatalChart, NatalChart } from '@/services/astrology';
 import { colors, spacing, radius, fonts } from '@/theme';
 
@@ -43,8 +43,8 @@ const HOROSCOPE_HELP = (fr: boolean): HelpSection[] => [{
             symbol: '♈', symbolColor: '#c8bfff',
             name: fr ? 'Les signes' : 'Signs',
             description: fr
-                ? "Le signe colore la façon dont une planète s'exprime. C'est le \"comment\". Ex : la Lune représente vos émotions — en Scorpion, vous les vivez intensément et en profondeur ; en Gémeaux, vous les exprimez avec légèreté et en parlant."
-                : "The sign colors how a planet expresses itself — it's the \"how\". E.g.: the Moon represents your emotions — in Scorpio, you feel them deeply and intensely; in Gemini, you express them lightly, through words.",
+                ? "Le signe colore la façon dont une planète s'exprime. C'est le \"comment\". Ex : la Lune représente vos émotions : en Scorpion, vous les vivez intensément et en profondeur ; en Gémeaux, vous les exprimez avec légèreté et en parlant."
+                : "The sign colors how a planet expresses itself: it's the \"how\". E.g.: the Moon represents your emotions: in Scorpio, you feel them deeply and intensely; in Gemini, you express them lightly, through words.",
         },
         {
             symbol: '⌂', symbolColor: '#a78bfa',
@@ -238,7 +238,7 @@ export default function HoroscopeTab() {
                 visible={helpVisible}
                 onClose={() => setHelpVisible(false)}
                 title={view === 'wheel' ? t('portrait.guideWheel') : t('portrait.guideNatal')}
-                sections={view === 'wheel' ? WHEEL_HELP : HOROSCOPE_HELP(isFr)}
+                sections={view === 'wheel' ? getWheelHelp(isFr) : HOROSCOPE_HELP(isFr)}
             />
             <FullPageLoader visible={isAuthLoading || isLoading} variant="natal" />
         </View>

@@ -149,7 +149,7 @@ export const ASPECT_PAIRS: Record<string, AspectPairTexts> = {
     'Mercury-Neptune': {
         conjunction: "Ton esprit pense en images : imagination riche, intuition verbale, don pour la poésie, la musique des mots, les langages indirects. Cette conjonction brouille parfois la frontière entre le perçu et l'imaginé : distraction, flou, malentendus. Ton mental n'est pas fait pour la comptabilité : il est fait pour traduire l'invisible. Donne-lui ses vrais sujets.",
         soft: "Intuition et raison collaborent : tu comprends à la fois le texte et la musique, les faits et le non-dit. Ce don nourrit l'écoute, la créativité, les métiers du sens et de l'image. Il rend aussi tes explications vivantes : tu fais voir ce que tu racontes. C'est une intelligence poétique : le monde pratique en a plus besoin qu'il ne croit.",
-        hard: "Ton mental et ton imaginaire se parasitent : idées floues, oublis, tendance à enjoliver ou à comprendre ce que tu espérais entendre. Les malentendus te suivent tant que tu ne vérifies pas. La discipline du concret — écrire, reformuler, confirmer — libère le meilleur : une pensée réellement inspirée, capable de capter ce que la logique seule ne voit pas.",
+        hard: "Ton mental et ton imaginaire se parasitent : idées floues, oublis, tendance à enjoliver ou à comprendre ce que tu espérais entendre. Les malentendus te suivent tant que tu ne vérifies pas. La discipline du concret (écrire, reformuler, confirmer) libère le meilleur : une pensée réellement inspirée, capable de capter ce que la logique seule ne voit pas.",
     },
     'Mercury-Pluto': {
         conjunction: "Ton esprit creuse : besoin de comprendre ce qui se cache sous les apparences, flair pour les non-dits, questions qui vont droit au point sensible. Cette conjonction donne une intelligence d'enquêteur et une parole qui marque. Son ombre : la rumination et le soupçon. Ta lucidité est une lampe puissante : éclaire, sans interroger tout le monde en suspect.",
@@ -195,7 +195,7 @@ export const ASPECT_PAIRS: Record<string, AspectPairTexts> = {
     'Mars-Jupiter': {
         conjunction: "L'énergie et la foi réunies : quand tu crois en quelque chose, ta force est démultipliée. Cette conjonction donne de l'audace, de l'endurance, un enthousiasme entraînant : un vrai tempérament d'entrepreneur ou de capitaine. Son excès : trop d'un coup, puis plus rien. La régularité est ton seul vrai adversaire : bats-le, et peu de choses te résisteront.",
         soft: "Ton énergie est bien orientée : tu agis avec confiance, tu oses au bon moment, et tes initiatives tombent souvent juste. Ce mélange d'élan et de vision fait avancer les projets et motive les équipes. C'est une chance dynamique : elle se multiplie quand tu vises grand et honnête.",
-        hard: "Ta fougue dépasse tes forces : trop de fronts ouverts, promesses d'énergie que le corps doit payer, impatience quand les résultats traînent. Cet aspect donne une puissance d'action réelle mais mal dosée. Apprends le tempo : un grand objectif, des étapes, du repos assumé. Ta ferveur canalisée peut soulever une montagne — pas dix.",
+        hard: "Ta fougue dépasse tes forces : trop de fronts ouverts, promesses d'énergie que le corps doit payer, impatience quand les résultats traînent. Cet aspect donne une puissance d'action réelle mais mal dosée. Apprends le tempo : un grand objectif, des étapes, du repos assumé. Ta ferveur canalisée peut soulever une montagne, pas dix.",
     },
     'Mars-Saturn': {
         conjunction: "Le frein et l'accélérateur dans le même pied : ton énergie est puissante mais contrôlée, parfois jusqu'à l'inhibition. Cette conjonction forge l'endurance des marathoniens : effort long, discipline, précision. Son ombre : la dureté envers toi-même. Ta force n'a pas besoin d'être punie pour être fiable : elle l'est déjà.",
@@ -221,7 +221,7 @@ export const ASPECT_PAIRS: Record<string, AspectPairTexts> = {
     // ── Jupiter ───────────────────────────────────────────────────────────────
 
     'Jupiter-Saturn': {
-        conjunction: "L'élan et la structure réunis : tu veux grandir, mais du solide. Cette conjonction, rare — une fois tous les vingt ans —, donne le sens du projet à long terme : la vision plus la méthode. Son défi : l'alternance de foi et de doute. Quand les deux coopèrent, tu bâtis ce qui reste : c'est la signature des grands constructeurs.",
+        conjunction: "L'élan et la structure réunis : tu veux grandir, mais du solide. Cette conjonction, rare (une fois tous les vingt ans), donne le sens du projet à long terme : la vision plus la méthode. Son défi : l'alternance de foi et de doute. Quand les deux coopèrent, tu bâtis ce qui reste : c'est la signature des grands constructeurs.",
         soft: "L'optimisme et le réalisme s'équilibrent chez toi : tu vois grand sans perdre le sol, tu doutes sans te décourager. Ce jugement sûr fait de toi un pilier dans les projets : celui qui sait quand accélérer et quand consolider. C'est une sagesse pratique : elle transforme les ambitions en réalisations.",
         hard: "Ta confiance et ta prudence se contredisent : élans coupés par le doute, prudences regrettées, sensation de deux voix qui débattent chaque décision. Ce balancier est fatigant, mais il affine un jugement rare : ni naïf, ni frileux. Apprends à les faire parler dans l'ordre : l'enthousiasme propose, la rigueur dispose. Ensemble, ils font les grandes trajectoires.",
     },
@@ -231,13 +231,13 @@ export const ASPECT_PAIRS: Record<string, AspectPairTexts> = {
         hard: "Ton besoin d'expansion s'impatiente : envie de tout changer d'un coup, paris risqués, rébellion contre les limites même utiles. Les emballements retombent parfois durement. Cette énergie visionnaire a besoin d'un fil rouge : une direction stable dans laquelle tes révolutions successives s'additionnent au lieu de s'annuler.",
     },
     'Jupiter-Neptune': {
-        conjunction: "La foi à l'état pur : besoin d'un idéal, d'une transcendance, d'un horizon plus grand que la vie ordinaire. Cette conjonction donne l'inspiration, la générosité, parfois une vraie dimension spirituelle ou artistique. Son risque : les mirages — promesses trop belles, paradis faciles. Garde ta foi immense : vérifie juste les adresses.",
+        conjunction: "La foi à l'état pur : besoin d'un idéal, d'une transcendance, d'un horizon plus grand que la vie ordinaire. Cette conjonction donne l'inspiration, la générosité, parfois une vraie dimension spirituelle ou artistique. Son risque : les mirages : promesses trop belles, paradis faciles. Garde ta foi immense : vérifie juste les adresses.",
         soft: "Idéal et confiance s'allient : tu crois au sens des choses et cette foi discrète te porte, notamment dans les passages difficiles. Elle donne aussi de la générosité : envie d'élever, d'aider, de partager le beau. C'est une richesse intérieure qui rayonne : les autres repartent de chez toi avec plus d'espoir.",
         hard: "Ta soif d'idéal déborde le réel : attentes immenses, désillusions à proportion, tentation de fuir dans le rêve, la croyance ou l'excès. Le monde semble toujours en dessous de ce qu'il devrait être. La maturité de cet aspect : incarner ton idéal en actes modestes et réguliers. Le paradis se plante comme un jardin, pas comme un décor.",
     },
     'Jupiter-Pluto': {
         conjunction: "L'ambition en profondeur : besoin de réussir grand et vrai, de transformer plutôt que d'accumuler. Cette conjonction donne un pouvoir de conviction impressionnant et une capacité à régénérer tout ce que tu touches. Son ombre : la démesure et l'appétit de pouvoir. Ta puissance est réelle : mets-la au service de ce qui grandit les autres.",
-        soft: "Ta confiance a des racines profondes : tu sais mobiliser les ressources — les tiennes, celles des autres — et faire grandir ce qui en vaut la peine. Ce talent discret pour la transformation fructueuse attire naturellement les responsabilités. Utilisé avec éthique, il fait les réussites solides qui profitent au-delà de toi.",
+        soft: "Ta confiance a des racines profondes : tu sais mobiliser les ressources, les tiennes comme celles des autres, et faire grandir ce qui en vaut la peine. Ce talent discret pour la transformation fructueuse attire naturellement les responsabilités. Utilisé avec éthique, il fait les réussites solides qui profitent au-delà de toi.",
         hard: "Ton ambition peut devenir dévorante : tout ou rien, victoires qui appellent la suivante, convictions imposées plus que partagées. Cette faim est en réalité une quête de sens qui se trompe de nourriture. La vraie question n'est pas « plus », mais « pour quoi ». Trouve la cause qui te dépasse : ta puissance y trouvera enfin sa paix.",
     },
 
@@ -250,13 +250,13 @@ export const ASPECT_PAIRS: Record<string, AspectPairTexts> = {
     },
     'Saturn-Neptune': {
         conjunction: "Le rêve et la rigueur mariés : tu peux donner un corps aux idéaux, une forme au subtil. Cette conjonction fait les artistes disciplinés, les idéalistes pragmatiques, les aidants organisés. Son défi : l'oscillation entre désenchantement et évasion. Ton œuvre : construire du sens, patiemment, dans le réel.",
-        soft: "Idéal et réalisme coopèrent : tu sais ce qui compte, et comment le faire exister. C'est un don discret : rendre concret l'invisible — un projet qui a une âme, une aide qui s'organise, une œuvre qui tient. Ni cynisme, ni naïveté : le monde a grand besoin de ce mélange.",
+        soft: "Idéal et réalisme coopèrent : tu sais ce qui compte, et comment le faire exister. C'est un don discret : rendre concret l'invisible : un projet qui a une âme, une aide qui s'organise, une œuvre qui tient. Ni cynisme, ni naïveté : le monde a grand besoin de ce mélange.",
         hard: "Tes rêves et tes peurs se renvoient la balle : idéaux découragés par le réalisme, devoirs sabotés par l'évasion, doutes sur le sens de tes efforts. Ce brouillard pose une question profonde : à quoi bon construire ? La réponse vient en construisant petit et vrai : chaque acte aligné dissipe un peu de brume. Le sens se fabrique.",
     },
     'Saturn-Pluto': {
         conjunction: "L'endurance à l'état pur : la capacité de traverser le pire et d'en sortir reconstruit. Cette conjonction donne une gravité, une profondeur, une résistance que rien d'artificiel ne peut donner. Son ombre : la dureté et le pessimisme de fond. Tu es taillé dans le roc : n'oublie pas que le roc peut aussi abriter.",
         soft: "Ta solidité va jusqu'à l'os : tu sais durer, assainir, reconstruire sur des bases saines. Les crises ne te trouvent pas désarmé : tu en connais la grammaire. Cette maîtrise profonde fait de toi un pilier dans les tempêtes collectives. C'est une force austère et précieuse : celle qui reste quand tout le reste a cédé.",
-        hard: "La vie t'a semblé exiger beaucoup : épreuves structurantes, sentiment de devoir tenir seul, méfiance envers la facilité. Cet aspect forge dur : il donne une puissance de reconstruction exceptionnelle, au risque de la fermeture. Le défi n'est pas de tenir — tu sais faire — mais de rester ouvert en tenant. La vraie force n'a pas besoin d'armure.",
+        hard: "La vie t'a semblé exiger beaucoup : épreuves structurantes, sentiment de devoir tenir seul, méfiance envers la facilité. Cet aspect forge dur : il donne une puissance de reconstruction exceptionnelle, au risque de la fermeture. Le défi n'est pas de tenir (tu sais faire), mais de rester ouvert en tenant. La vraie force n'a pas besoin d'armure.",
     },
 
     // ── Uranus, Neptune, Pluton (aspects de génération) ───────────────────────

@@ -147,11 +147,11 @@
     "subtitle": "This information is used to calculate your natal chart",
     "firstName": "First name",
     "firstNamePlaceholder": "Your first name",
-    "firstNameHint": "Optional — used in analyses",
+    "firstNameHint": "Optional, used in analyses",
     "birthDate": "Birth date",
     "birthDatePlaceholder": "Select a date",
     "birthTime": "Birth time",
-    "birthTimeHint": "Optional — more precise if known",
+    "birthTimeHint": "Optional, more precise if known",
     "birthTimePlaceholder": "Select a time",
     "birthCity": "Place of birth",
     "birthCityPlaceholder": "Search for a city...",
@@ -198,7 +198,7 @@
     },
     "badge": "COMPATIBILITY ANALYSIS",
     "formTitle": "Calculate your\ncompatibility",
-    "formSubtitle": "Your compatibility in detail — beyond sun signs.",
+    "formSubtitle": "Your compatibility in detail, beyond sun signs.",
     "partnerNamePlaceholder": "E.g. Marie",
     "birthDateLabel": "Birth date",
     "birthTimeLabel": "Birth time",
@@ -244,7 +244,7 @@
     "interpretationCta": "Get a personalized AI interpretation of your natal chart.",
     "getInterpretation": "GET INTERPRETATION",
     "showDetailedProfile": "See my detailed astro profile",
-    "astralPortraitDesc": "Discover your full astral portrait — your planets, dominant element, and cosmic affinities.",
+    "astralPortraitDesc": "Discover your full astral portrait: your planets, dominant element, and cosmic affinities.",
     "astralPortraitBtn": "View astro profile",
     "chartGuide": "Explore your planetary positions at the moment of your birth. Each planet reveals a unique facet of your personality and life path.",
     "interpretationLoading": "Analyzing…",
@@ -539,11 +539,11 @@
         },
         {
           "title": "Your first name",
-          "desc": "Optional — used only to personalize messages from Lyra."
+          "desc": "Optional, used only to personalize messages from Lyra."
         },
         {
           "title": "Your birth data",
-          "desc": "Date, time, and city — to calculate your natal chart and transits."
+          "desc": "Date, time, and city, to calculate your natal chart and transits."
         }
       ],
       "thirdParties": "Your birth data is transmitted to OpenAI to generate your astrological analyses. It is never sold, never used for advertising, and never shared with any other third party.",
@@ -595,7 +595,7 @@
     "step3Title": "Astral calendar",
     "step3Body": "Visualize your planetary aspects day by day. Colored dots indicate the type of active aspect. Tap a day to see details and get an interpretation.",
     "step4Title": "Temporal Mirror",
-    "step4Body": "Slide the cursor to explore your transits at any age — past or future. Perfect for understanding the key periods of your life.",
+    "step4Body": "Slide the cursor to explore your transits at any age, past or future. Perfect for understanding the key periods of your life.",
     "step5Title": "Astrological guide",
     "step5Body": "Don't know a term? This button opens a complete guide with explanations for every aspect and planet.",
     "next": "Next",

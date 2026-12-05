@@ -386,8 +386,8 @@ const ASPECTS_INFO = (fr: boolean) => [
         angle: '0°',
         color: ASPECT_COLORS.conjunction,
         desc: fr
-            ? 'Fusion totale de deux énergies. Le transit amplifie et intensifie le principe natal — pour le meilleur ou pour le pire. C\'est le moment d\'agir sur ce que la planète représente.'
-            : 'Total fusion of two energies. The transit amplifies the natal principle — for better or worse. A powerful moment to act on what that planet represents.',
+            ? 'Fusion totale de deux énergies. Le transit amplifie et intensifie le principe natal, pour le meilleur ou pour le pire. C\'est le moment d\'agir sur ce que la planète représente.'
+            : 'Total fusion of two energies. The transit amplifies the natal principle, for better or worse. A powerful moment to act on what that planet represents.',
     },
     {
         symbol: '☍',
@@ -404,8 +404,8 @@ const ASPECTS_INFO = (fr: boolean) => [
         angle: '120°',
         color: ASPECT_COLORS.trine,
         desc: fr
-            ? 'Harmonie naturelle et facilité de flux. Les choses avancent sans effort. Excellent pour créer, développer et profiter des opportunités — mais peut inciter à la passivité.'
-            : 'Natural harmony and easy flow. Things progress effortlessly. Excellent for creating and seizing opportunities — though it can invite passivity.',
+            ? 'Harmonie naturelle et facilité de flux. Les choses avancent sans effort. Excellent pour créer, développer et profiter des opportunités, mais peut inciter à la passivité.'
+            : 'Natural harmony and easy flow. Things progress effortlessly. Excellent for creating and seizing opportunities, though it can invite passivity.',
     },
     {
         symbol: '□',
@@ -433,11 +433,11 @@ const PLANETS_INFO = (fr: boolean) => [
     { symbol: '☿', name: fr ? 'Mercure' : 'Mercury', color: '#60a5fa', desc: fr ? 'Pensée, communication, logique, déplacements. Influence la façon dont vous apprenez, parlez et traitez l\'information.' : 'Thought, communication, logic, travel. Influences how you learn, speak, and process information.' },
     { symbol: '♀', name: fr ? 'Vénus' : 'Venus',     color: '#f472b6', desc: fr ? 'Amour, beauté, valeurs, plaisir, argent. Gouverne vos attractions, ce qui vous plaît et votre rapport à l\'abondance.'   : 'Love, beauty, values, pleasure, money. Governs your attractions and your relationship to abundance.' },
     { symbol: '♂', name: fr ? 'Mars' : 'Mars',       color: '#fb923c', desc: fr ? 'Énergie, désir, action, courage, conflit. La planète qui vous pousse à agir, à conquérir et à défendre ce qui compte.'   : 'Energy, desire, action, courage, conflict. The planet that drives you to act, conquer, and defend what matters.' },
-    { symbol: '♃', name: fr ? 'Jupiter' : 'Jupiter', color: '#4ade80', desc: fr ? 'Expansion, chance, sagesse, foi, excès. Apporte croissance et opportunités là où il transite — parfois jusqu\'à l\'exagération.' : 'Expansion, luck, wisdom, faith, excess. Brings growth and opportunity where it transits — sometimes to excess.' },
+    { symbol: '♃', name: fr ? 'Jupiter' : 'Jupiter', color: '#4ade80', desc: fr ? 'Expansion, chance, sagesse, foi, excès. Apporte croissance et opportunités là où il transite, parfois jusqu\'à l\'exagération.' : 'Expansion, luck, wisdom, faith, excess. Brings growth and opportunity where it transits, sometimes to excess.' },
     { symbol: '♄', name: fr ? 'Saturne' : 'Saturn',  color: '#a78bfa', desc: fr ? 'Discipline, limites, karma, durée, responsabilité. Enseigne par les contraintes et récompense l\'effort patient sur le long terme.' : 'Discipline, limits, karma, time, responsibility. Teaches through constraints and rewards patient effort over time.' },
     { symbol: '♅', name: fr ? 'Uranus' : 'Uranus',   color: '#38bdf8', desc: fr ? 'Révolution, liberté, innovation, ruptures soudaines. Brise les structures établies pour libérer un potentiel plus authentique.' : 'Revolution, freedom, innovation, sudden breaks. Shatters established structures to free a more authentic potential.' },
-    { symbol: '♆', name: fr ? 'Neptune' : 'Neptune', color: '#818cf8', desc: fr ? 'Spiritualité, intuition, illusion, dissolution. Dissout les frontières du moi et ouvre à la transcendance — ou à la confusion.' : 'Spirituality, intuition, illusion, dissolution. Dissolves ego boundaries, opening to transcendence — or confusion.' },
-    { symbol: 'ASC', name: fr ? 'Ascendant' : 'Ascendant', color: colors.onSurfaceMuted, desc: fr ? 'Masque social, première impression, apparence extérieure. Le point de l\'horizon Est au moment de votre naissance — comment le monde vous perçoit.' : 'Social mask, first impression, outer appearance. The eastern horizon at birth — how the world perceives you.' },
+    { symbol: '♆', name: fr ? 'Neptune' : 'Neptune', color: '#818cf8', desc: fr ? 'Spiritualité, intuition, illusion, dissolution. Dissout les frontières du moi et ouvre à la transcendance, ou à la confusion.' : 'Spirituality, intuition, illusion, dissolution. Dissolves ego boundaries, opening to transcendence, or confusion.' },
+    { symbol: 'ASC', name: fr ? 'Ascendant' : 'Ascendant', color: colors.onSurfaceMuted, desc: fr ? 'Masque social, première impression, apparence extérieure. Le point de l\'horizon Est au moment de votre naissance : comment le monde vous perçoit.' : 'Social mask, first impression, outer appearance. The eastern horizon at birth: how the world perceives you.' },
 ];
 
 

@@ -315,7 +315,7 @@ export default function NatalChartAnalysisScreen() {
             <HelpModal
                 visible={helpVisible}
                 onClose={() => setHelpVisible(false)}
-                title={i18n.language === 'fr' ? 'Guide — Portrait astral' : 'Guide — Astral portrait'}
+                title={i18n.language === 'fr' ? 'Guide : Portrait astral' : 'Guide: Astral portrait'}
                 sections={NATAL_ANALYSIS_HELP(i18n.language === 'fr')}
             />
         </Screen>

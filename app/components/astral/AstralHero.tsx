@@ -14,6 +14,7 @@ import {
     Dimensions,
 } from 'react-native';
 import Svg, { Circle, Line, Path, Polyline } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { fonts } from '@/theme';
 import type { PlanetPosition } from '@/services/astrology';
 
@@ -29,20 +30,28 @@ const C = {
 
 // ─── Static data ───────────────────────────────────────────────────────────────
 
-const SIGN_INFO: Record<string, { fr: string; element: string; ruler: string }> = {
-    Aries:       { fr: 'Bélier',     element: 'Feu',   ruler: 'Mars'    },
-    Taurus:      { fr: 'Taureau',    element: 'Terre', ruler: 'Vénus'   },
-    Gemini:      { fr: 'Gémeaux',    element: 'Air',   ruler: 'Mercure' },
-    Cancer:      { fr: 'Cancer',     element: 'Eau',   ruler: 'Lune'    },
-    Leo:         { fr: 'Lion',       element: 'Feu',   ruler: 'Soleil'  },
-    Virgo:       { fr: 'Vierge',     element: 'Terre', ruler: 'Mercure' },
-    Libra:       { fr: 'Balance',    element: 'Air',   ruler: 'Vénus'   },
-    Scorpio:     { fr: 'Scorpion',   element: 'Eau',   ruler: 'Pluton'  },
-    Sagittarius: { fr: 'Sagittaire', element: 'Feu',   ruler: 'Jupiter' },
-    Capricorn:   { fr: 'Capricorne', element: 'Terre', ruler: 'Saturne' },
-    Aquarius:    { fr: 'Verseau',    element: 'Air',   ruler: 'Uranus'  },
-    Pisces:      { fr: 'Poissons',   element: 'Eau',   ruler: 'Neptune' },
+const SIGN_INFO: Record<string, { fr: string; en: string; element: string; ruler: string; rulerEn: string }> = {
+    Aries:       { fr: 'Bélier',     en: 'Aries',       element: 'Feu',   ruler: 'Mars',    rulerEn: 'Mars'    },
+    Taurus:      { fr: 'Taureau',    en: 'Taurus',      element: 'Terre', ruler: 'Vénus',   rulerEn: 'Venus'   },
+    Gemini:      { fr: 'Gémeaux',    en: 'Gemini',      element: 'Air',   ruler: 'Mercure', rulerEn: 'Mercury' },
+    Cancer:      { fr: 'Cancer',     en: 'Cancer',      element: 'Eau',   ruler: 'Lune',    rulerEn: 'Moon'    },
+    Leo:         { fr: 'Lion',       en: 'Leo',         element: 'Feu',   ruler: 'Soleil',  rulerEn: 'Sun'     },
+    Virgo:       { fr: 'Vierge',     en: 'Virgo',       element: 'Terre', ruler: 'Mercure', rulerEn: 'Mercury' },
+    Libra:       { fr: 'Balance',    en: 'Libra',       element: 'Air',   ruler: 'Vénus',   rulerEn: 'Venus'   },
+    Scorpio:     { fr: 'Scorpion',   en: 'Scorpio',     element: 'Eau',   ruler: 'Pluton',  rulerEn: 'Pluto'   },
+    Sagittarius: { fr: 'Sagittaire', en: 'Sagittarius', element: 'Feu',   ruler: 'Jupiter', rulerEn: 'Jupiter' },
+    Capricorn:   { fr: 'Capricorne', en: 'Capricorn',   element: 'Terre', ruler: 'Saturne', rulerEn: 'Saturn'  },
+    Aquarius:    { fr: 'Verseau',    en: 'Aquarius',    element: 'Air',   ruler: 'Uranus',  rulerEn: 'Uranus'  },
+    Pisces:      { fr: 'Poissons',   en: 'Pisces',      element: 'Eau',   ruler: 'Neptune', rulerEn: 'Neptune' },
 };
+
+/** Libellés de l'élément, la clé (française) reste celle de ELEMENT_COLOR. */
+const ELEMENT_EN: Record<string, string> = { Feu: 'Fire', Terre: 'Earth', Air: 'Air', Eau: 'Water' };
+
+const LABELS = {
+    fr: { sun: 'Soleil', moon: 'Lune', asc: 'Ascendant', affinities: 'Affinités', element: 'Élément', venus: 'Vénus', mars: 'Mars', ruler: 'Maître' },
+    en: { sun: 'Sun', moon: 'Moon', asc: 'Ascendant', affinities: 'Affinities', element: 'Element', venus: 'Venus', mars: 'Mars', ruler: 'Ruler' },
+} as const;
 
 import { getSignAvatarBySign, Gender } from '@/utils/signAvatar';
 
@@ -224,6 +233,11 @@ export interface AstralHeroProps {
 }
 
 export function AstralHero({ positions, outerPadding = 0, gender }: AstralHeroProps) {
+    const { i18n } = useTranslation();
+    const isFr = i18n.language?.startsWith('fr') ?? true;
+    const L = isFr ? LABELS.fr : LABELS.en;
+    const signName = (info?: { fr: string; en: string }) => (info ? (isFr ? info.fr : info.en) : '—');
+
     const floatAnim = useRef(new Animated.Value(0)).current;
 
     useEffect(() => {
@@ -250,12 +264,13 @@ export function AstralHero({ positions, outerPadding = 0, gender }: AstralHeroPr
     const marsInfo  = SIGN_INFO[marsKey];
 
     const dominantElement = sunInfo?.element ?? 'Air';
-    const masterName = sunInfo?.ruler ?? '';
+    const masterName = (isFr ? sunInfo?.ruler : sunInfo?.rulerEn) ?? '';
+    const elementLabel = isFr ? dominantElement : (ELEMENT_EN[dominantElement] ?? dominantElement);
 
     // Affinités : même élément que Soleil, hors signe solaire
     const affinities = Object.entries(SIGN_INFO)
         .filter(([key, info]) => info.element === sunInfo?.element && key !== sunKey)
-        .map(([key, info]) => ({ value: info.fr, signKey: key }))
+        .map(([key, info]) => ({ value: isFr ? info.fr : info.en, signKey: key }))
         .slice(0, 2);
 
     const avatarSrc = getSignAvatarBySign(sunKey, gender);
@@ -264,12 +279,12 @@ export function AstralHero({ positions, outerPadding = 0, gender }: AstralHeroPr
         <View style={[s.hero, { marginHorizontal: -outerPadding }]}>
             {/* ── Left column ──────────────────────────────────────────────── */}
             <View style={s.colLeft}>
-                <StatItem icon="☉" label="Soleil"    value={sunInfo?.fr ?? '—'}  signKey={sunKey}   align="right" />
-                <StatItem icon="☽" label="Lune"      value={moonInfo?.fr ?? '—'} signKey={moonKey}  align="right" />
-                <StatItem icon="↑" label="Ascendant" value={ascInfo?.fr ?? '—'}  signKey={ascKey}   align="right" />
+                <StatItem icon="☉" label={L.sun}       value={signName(sunInfo)}  signKey={sunKey}   align="right" />
+                <StatItem icon="☽" label={L.moon}      value={signName(moonInfo)} signKey={moonKey}  align="right" />
+                <StatItem icon="↑" label={L.asc}       value={signName(ascInfo)}  signKey={ascKey}   align="right" />
                 <StatDual
                     icon="♡"
-                    label="Affinités"
+                    label={L.affinities}
                     items={affinities.length ? affinities : [{ value: '—', signKey: '' }]}
                     align="right"
                 />
@@ -300,10 +315,10 @@ export function AstralHero({ positions, outerPadding = 0, gender }: AstralHeroPr
 
             {/* ── Right column ──────────────────────────────────────────────── */}
             <View style={s.colRight}>
-                <StatItem icon="✦" label="Élément" value={dominantElement} valueColor={ELEMENT_COLOR[dominantElement]} align="left" />
-                <StatItem icon="♀" label="Vénus"   value={venusInfo?.fr ?? '—'} signKey={venusKey} align="left" />
-                <StatItem icon="♂" label="Mars"    value={marsInfo?.fr ?? '—'}  signKey={marsKey}  align="left" />
-                <StatItem icon="★" label="Maître"  value={masterName}                              align="left" />
+                <StatItem icon="✦" label={L.element} value={elementLabel} valueColor={ELEMENT_COLOR[dominantElement]} align="left" />
+                <StatItem icon="♀" label={L.venus}   value={signName(venusInfo)} signKey={venusKey} align="left" />
+                <StatItem icon="♂" label={L.mars}    value={signName(marsInfo)}  signKey={marsKey}  align="left" />
+                <StatItem icon="★" label={L.ruler}   value={masterName}                              align="left" />
             </View>
         </View>
     );

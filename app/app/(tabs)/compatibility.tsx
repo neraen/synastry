@@ -53,8 +53,8 @@ const COMPATIBILITY_HELP = (fr: boolean): HelpSection[] => [{
             symbol: '★', symbolColor: '#e9c349',
             name: fr ? 'Le score global' : 'Overall score',
             description: fr
-                ? "Calculé automatiquement à partir de 5 dimensions clés. Une note élevée indique une forte résonance astrologique, mais ne garantit pas le succès — la volonté compte autant."
-                : "Automatically calculated from 5 key dimensions. A high score indicates strong astrological resonance, but doesn't guarantee success — intention matters as much.",
+                ? "Calculé automatiquement à partir de 5 dimensions clés. Une note élevée indique une forte résonance astrologique, mais ne garantit pas le succès : la volonté compte autant."
+                : "Automatically calculated from 5 key dimensions. A high score indicates strong astrological resonance, but doesn't guarantee success: intention matters as much.",
         },
         {
             symbol: '☽', symbolColor: '#c8bfff',
@@ -74,8 +74,8 @@ const COMPATIBILITY_HELP = (fr: boolean): HelpSection[] => [{
             symbol: '♂', symbolColor: '#fb923c',
             name: fr ? 'Passion & Désir' : 'Passion & Desire',
             description: fr
-                ? "Intensité physique et magnétisme mutuel. Révélé par Mars, Vénus et leurs interactions — particulièrement les conjonctions et oppositions."
-                : "Physical intensity and mutual magnetism. Revealed by Mars, Venus, and their interactions — especially conjunctions and oppositions.",
+                ? "Intensité physique et magnétisme mutuel. Révélé par Mars, Vénus et leurs interactions, particulièrement les conjonctions et oppositions."
+                : "Physical intensity and mutual magnetism. Revealed by Mars, Venus, and their interactions, especially conjunctions and oppositions.",
         },
         {
             symbol: '♄', symbolColor: '#a78bfa',
@@ -337,7 +337,7 @@ export default function CompatibilityTab() {
             <HelpModal
                 visible={helpVisible}
                 onClose={() => setHelpVisible(false)}
-                title={i18n.language === 'fr' ? 'Guide — Compatibilité' : 'Guide — Compatibility'}
+                title={i18n.language === 'fr' ? 'Guide : Compatibilité' : 'Guide: Compatibility'}
                 sections={COMPATIBILITY_HELP(i18n.language === 'fr')}
             />
             <FullPageLoader

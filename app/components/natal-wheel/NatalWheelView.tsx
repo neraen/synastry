@@ -13,6 +13,7 @@ import {
     type GestureResponderEvent,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import type { HelpSection } from '@/components/ui';
 import { NatalWheel } from './NatalWheel';
 import { WheelExplorer } from './WheelExplorer';
@@ -25,7 +26,7 @@ import { fonts, spacing } from '@/theme';
 
 // ─── Aide ─────────────────────────────────────────────────────────────────────
 
-export const WHEEL_HELP: HelpSection[] = [{
+const WHEEL_HELP_FR: HelpSection[] = [{
     key: 'wheel',
     title: 'Carte du ciel',
     items: [
@@ -66,19 +67,75 @@ export const WHEEL_HELP: HelpSection[] = [{
     })),
 }];
 
+const ASPECT_EN: Record<string, { name: string; desc: string }> = {
+    conjunction: { name: 'Conjunction', desc: "Two planets side by side merge their energies and can no longer act separately. It is the strongest aspect in a chart: neither good nor bad in itself, it adds up both planets' strengths and flaws." },
+    sextile:     { name: 'Sextile',     desc: "Two planets that cooperate easily, as long as you take the first step. It is the aspect of opportunity: an unlocked door that you still have to push." },
+    square:      { name: 'Square',      desc: "Two planets in friction, each wanting something different at the same time. The most uncomfortable aspect, and often the most productive: worked with, its tension becomes a powerful drive." },
+    trine:       { name: 'Trine',       desc: "Two planets of the same element whose energies flow naturally. It is the gift of the chart: a talent so easy it feels normal, which grows into mastery once you use it on purpose." },
+    opposition:  { name: 'Opposition',  desc: "Two planets face to face, two legitimate needs that seem to exclude each other. Often lived through other people, it asks you to hold both sides rather than choose one." },
+};
+
+const WHEEL_HELP_EN: HelpSection[] = [{
+    key: 'wheel',
+    title: 'Birth chart',
+    items: [
+        {
+            symbol: '☉', symbolColor: WHEEL_T.gold,
+            name: 'Planets',
+            description: "Each gold circle is a planet at its exact position at your birth. Tap one to see its meaning, sign, house and aspects.",
+        },
+        {
+            symbol: '♈', symbolColor: '#c8bfff',
+            name: 'Signs',
+            description: "The outer ring shows the 12 zodiac signs. Tap a sector to discover the sign's character and the planets placed in it.",
+        },
+        {
+            symbol: 'XII', symbolColor: '#a78bfa',
+            name: 'Houses',
+            description: "The 12 inner sectors are the houses, the areas of life. Tap a Roman numeral to explore that area.",
+        },
+        {
+            symbol: '△', symbolColor: WHEEL_T.aspTrine,
+            name: 'Aspects',
+            description: "The colored lines in the center link planets in dialogue: gold conjunction, blue sextile, orange square, green trine, pink opposition.",
+        },
+        {
+            symbol: '⚸', symbolColor: WHEEL_T.gold,
+            name: 'Lilith & North Node',
+            description: "Two sensitive points of the chart: Lilith, your instinctive shadow side, and the North Node, the direction your life is growing toward.",
+        },
+    ],
+}, {
+    key: 'aspect-types',
+    title: 'The five major aspects',
+    items: ASPECTS_DEF.map((d) => ({
+        symbol: d.glyph,
+        symbolColor: d.color,
+        name: `${ASPECT_EN[d.id]?.name ?? d.name} · ${d.angle}°`,
+        description: ASPECT_EN[d.id]?.desc ?? d.desc,
+    })),
+}];
+
+/** Aide de la carte du ciel dans la langue de l'appareil. */
+export const getWheelHelp = (fr: boolean): HelpSection[] => (fr ? WHEEL_HELP_FR : WHEEL_HELP_EN);
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const MONTHS_FR = [
     'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
     'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
 ];
+const MONTHS_EN = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+];
 
-/** '1995-02-12' → '12 février 1995' */
-function formatBirthDate(iso?: string): string | null {
+/** '1995-02-12' → '12 février 1995' (fr) ou 'February 12, 1995' (en) */
+function formatBirthDate(iso: string | undefined, fr: boolean): string | null {
     if (!iso) return null;
     const [y, m, d] = iso.split('-').map(Number);
     if (!y || !m || !d) return null;
-    return `${d} ${MONTHS_FR[m - 1]} ${y}`;
+    return fr ? `${d} ${MONTHS_FR[m - 1]} ${y}` : `${MONTHS_EN[m - 1]} ${d}, ${y}`;
 }
 
 // ─── View ─────────────────────────────────────────────────────────────────────
@@ -90,6 +147,8 @@ type Props = {
 
 export function NatalWheelView({ positions, houseCusps }: Props) {
     const { user } = useAuth();
+    const { i18n } = useTranslation();
+    const isFr = i18n.language?.startsWith('fr') ?? true;
     const [selected, setSelected] = useState<Selection>({ kind: 'chart' });
 
     const model = useMemo(
@@ -117,7 +176,7 @@ export function NatalWheelView({ positions, houseCusps }: Props) {
     }, [model, chartSize, handleSelect]);
 
     const birthProfile = user?.birthProfile;
-    const birthDate = formatBirthDate(birthProfile?.birthDate);
+    const birthDate = formatBirthDate(birthProfile?.birthDate, isFr);
     const birthTime = birthProfile?.birthTime ? birthProfile.birthTime.slice(0, 5) : null;
     const birthPlace = birthProfile?.birthCity
         ? `${birthProfile.birthCity}${birthProfile.birthCountry ? `, ${birthProfile.birthCountry}` : ''}`
@@ -126,9 +185,11 @@ export function NatalWheelView({ positions, houseCusps }: Props) {
     return (
         <View style={s.root}>
             {/* ── Titre ───────────────────────────────────────────────────── */}
-            <Text style={s.title}>Votre carte du ciel</Text>
+            <Text style={s.title}>{isFr ? 'Votre carte du ciel' : 'Your birth chart'}</Text>
             <Text style={s.subtitle}>
-                Touchez les planètes, signes, maisons ou lignes d’aspect pour explorer leur signification.
+                {isFr
+                    ? 'Touchez les planètes, signes, maisons ou lignes d’aspect pour explorer leur signification.'
+                    : 'Tap the planets, signs, houses or aspect lines to explore their meaning.'}
             </Text>
 
             {/* ── Infos de naissance ──────────────────────────────────────── */}

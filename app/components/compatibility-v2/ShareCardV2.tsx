@@ -176,7 +176,7 @@ export function ShareCardPageV2({ data }: PageProps) {
     };
 
     const shareText = `Compatibilité ${data.userName} & ${data.partnerName} : ${data.score}%\n\n« ${data.tagline} »\n\nDécouvre ta synastrie sur Lunestia → https://lunestia.app`;
-    const shortText = `${data.userName} & ${data.partnerName} : ${data.score}% de compat ✨ — Lunestia https://lunestia.app`;
+    const shortText = `${data.userName} & ${data.partnerName} : ${data.score}% de compat ✨ Lunestia https://lunestia.app`;
 
     const captureCard = async (): Promise<string | null> => {
         try {
@@ -227,7 +227,7 @@ export function ShareCardPageV2({ data }: PageProps) {
 
             await Clipboard.setStringAsync(shortText);
             await shareImageViaSheet(uri, SHARE_TITLES[network]);
-            flash('Légende copiée — colle-la dans ta publication');
+            flash('Légende copiée, colle-la dans ta publication');
         } catch (e: any) {
             flash('Le partage a échoué');
         } finally {
@@ -269,7 +269,7 @@ export function ShareCardPageV2({ data }: PageProps) {
                         </Pressable>
                     </View>
 
-                    <Text style={styles.subtitle}>Choisis un format — ta carte s’ouvre dans le menu de partage, la légende est copiée.</Text>
+                    <Text style={styles.subtitle}>Choisis un format : ta carte s’ouvre dans le menu de partage, la légende est copiée.</Text>
 
                     {/* Format tabs */}
                     <View style={styles.formatTabs}>

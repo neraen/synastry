@@ -96,7 +96,7 @@ En créant un compte ou en utilisant l'Application, l'utilisateur accepte sans r
 • Un outil interactif de visualisation des transits au fil du temps (Miroir Temporel).`,
         },
         {
-            title: '3. Nature des contenus — Disclaimer',
+            title: '3. Nature des contenus (avertissement)',
             content: `Les analyses, interprétations et contenus astrologiques fournis par l'Application sont proposés à titre de divertissement et de développement personnel uniquement.
 
 Ils sont générés en partie par des technologies d'intelligence artificielle et ne constituent en aucun cas :
