@@ -6,9 +6,10 @@
 
 import type { PlanetPosition } from '@/services/astrology';
 import {
-    SIGNS, PLANETS, ASPECTS_DEF, ASPECT_PLANET_KEYS, HOUSE_MEANINGS, ROMAN,
+    SIGNS, ASPECT_PLANET_KEYS, ROMAN,
     type SignDef, type PlanetDef, type AspectDef,
 } from './astro-content';
+import { signsFor, planetsFor, aspectsDefFor, houseMeaning } from './wheel-i18n';
 
 // ─── Géométrie (unités viewBox 1000×1000, centre 500,500) ─────────────────────
 
@@ -95,15 +96,15 @@ export type Selection =
 
 // ─── Helpers astro ─────────────────────────────────────────────────────────────
 
-export function lonToSign(lon: number): { sign: SignDef; degInSign: number } {
+export function lonToSign(lon: number, fr = true): { sign: SignDef; degInSign: number } {
     const L = normDeg(lon);
     const i = Math.floor(L / 30) % 12;
-    return { sign: SIGNS[i], degInSign: L - i * 30 };
+    return { sign: signsFor(fr)[i], degInSign: L - i * 30 };
 }
 
 /** `18°01' Verseau` */
-export function formatPos(lon: number): string {
-    const { sign, degInSign } = lonToSign(lon);
+export function formatPos(lon: number, fr = true): string {
+    const { sign, degInSign } = lonToSign(lon, fr);
     const d = Math.floor(degInSign);
     const m = Math.round((degInSign - d) * 60);
     return `${d}°${String(m).padStart(2, '0')}' ${sign.name}`;
@@ -138,7 +139,7 @@ function spreadPlanets(entries: { key: string; lon: number }[], minSep = 8): Map
 }
 
 /** Aspects entre planètes classiques (1 aspect max par paire, Lilith/NN exclus). */
-function computeAspects(planets: WheelPlanet[]): WheelAspect[] {
+function computeAspects(planets: WheelPlanet[], fr: boolean): WheelAspect[] {
     const classical = planets.filter((p) => ASPECT_PLANET_KEYS.includes(p.key));
     const out: WheelAspect[] = [];
     for (let i = 0; i < classical.length; i++) {
@@ -146,7 +147,7 @@ function computeAspects(planets: WheelPlanet[]): WheelAspect[] {
             const a = classical[i], b = classical[j];
             let diff = Math.abs(a.lon - b.lon) % 360;
             if (diff > 180) diff = 360 - diff;
-            for (const def of ASPECTS_DEF) {
+            for (const def of aspectsDefFor(fr)) {
                 const delta = Math.abs(diff - def.angle);
                 if (delta <= def.orb) {
                     out.push({
@@ -261,6 +262,7 @@ export function hitTest(
 export function buildWheelModel(
     positions: Record<string, PlanetPosition>,
     houseCusps?: number[] | null,
+    fr = true,
 ): WheelModel {
     const ascLon = normDeg(positions.Ascendant?.Position ?? 0);
     const mcLon  = normDeg(positions.MC?.Position ?? ascLon + 270);
@@ -273,10 +275,10 @@ export function buildWheelModel(
         num: i + 1,
         roman: ROMAN[i],
         cusp,
-        desc: HOUSE_MEANINGS[i],
+        desc: houseMeaning(i, fr),
     }));
 
-    const present = PLANETS.filter((p) => positions[p.key]?.Position !== undefined);
+    const present = planetsFor(fr).filter((p) => positions[p.key]?.Position !== undefined);
     const displayLons = spreadPlanets(
         present.map((p) => ({ key: p.key, lon: normDeg(positions[p.key].Position) })),
     );
@@ -287,10 +289,10 @@ export function buildWheelModel(
             ...p,
             lon,
             displayLon: displayLons.get(p.key) ?? lon,
-            sign: lonToSign(lon).sign,
+            sign: lonToSign(lon, fr).sign,
             houseNum: houseOf(lon, cusps),
         };
     });
 
-    return { ascLon, mcLon, planets, houses, aspects: computeAspects(planets) };
+    return { ascLon, mcLon, planets, houses, aspects: computeAspects(planets, fr) };
 }

@@ -19,6 +19,7 @@ import { NatalWheel } from './NatalWheel';
 import { WheelExplorer } from './WheelExplorer';
 import { WheelInfoPanel } from './WheelInfoPanel';
 import { WHEEL_T, ASPECTS_DEF } from './astro-content';
+import { ASPECT_DEF_EN } from './astro-content.en';
 import { buildWheelModel, hitTest, type Selection } from './wheel-model';
 import type { PlanetPosition } from '@/services/astrology';
 import { useAuth } from '@/contexts/AuthContext';
@@ -67,14 +68,6 @@ const WHEEL_HELP_FR: HelpSection[] = [{
     })),
 }];
 
-const ASPECT_EN: Record<string, { name: string; desc: string }> = {
-    conjunction: { name: 'Conjunction', desc: "Two planets side by side merge their energies and can no longer act separately. It is the strongest aspect in a chart: neither good nor bad in itself, it adds up both planets' strengths and flaws." },
-    sextile:     { name: 'Sextile',     desc: "Two planets that cooperate easily, as long as you take the first step. It is the aspect of opportunity: an unlocked door that you still have to push." },
-    square:      { name: 'Square',      desc: "Two planets in friction, each wanting something different at the same time. The most uncomfortable aspect, and often the most productive: worked with, its tension becomes a powerful drive." },
-    trine:       { name: 'Trine',       desc: "Two planets of the same element whose energies flow naturally. It is the gift of the chart: a talent so easy it feels normal, which grows into mastery once you use it on purpose." },
-    opposition:  { name: 'Opposition',  desc: "Two planets face to face, two legitimate needs that seem to exclude each other. Often lived through other people, it asks you to hold both sides rather than choose one." },
-};
-
 const WHEEL_HELP_EN: HelpSection[] = [{
     key: 'wheel',
     title: 'Birth chart',
@@ -111,8 +104,8 @@ const WHEEL_HELP_EN: HelpSection[] = [{
     items: ASPECTS_DEF.map((d) => ({
         symbol: d.glyph,
         symbolColor: d.color,
-        name: `${ASPECT_EN[d.id]?.name ?? d.name} · ${d.angle}°`,
-        description: ASPECT_EN[d.id]?.desc ?? d.desc,
+        name: `${ASPECT_DEF_EN[d.id]?.name ?? d.name} · ${d.angle}°`,
+        description: ASPECT_DEF_EN[d.id]?.desc ?? d.desc,
     })),
 }];
 
@@ -152,8 +145,8 @@ export function NatalWheelView({ positions, houseCusps }: Props) {
     const [selected, setSelected] = useState<Selection>({ kind: 'chart' });
 
     const model = useMemo(
-        () => buildWheelModel(positions, houseCusps),
-        [positions, houseCusps],
+        () => buildWheelModel(positions, houseCusps, isFr),
+        [positions, houseCusps, isFr],
     );
 
     const handleSelect = useCallback((sel: Selection) => {

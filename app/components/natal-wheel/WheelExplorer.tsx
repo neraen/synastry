@@ -9,19 +9,20 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import { fonts } from '@/theme';
 import { SIGNS, ELEMENT_COLOR, WHEEL_T } from './astro-content';
-import { aspectPairText } from './aspect-pairs';
+import { signsFor, aspectPairTextFor } from './wheel-i18n';
 import { SignGlyphIcon } from './sign-glyphs';
 import type { Selection, WheelModel } from './wheel-model';
 
 type Category = 'planets' | 'signs' | 'houses' | 'aspects';
 
-const TABS: { id: Category; label: string; color: string }[] = [
-    { id: 'planets', label: 'Planètes', color: WHEEL_T.gold },
-    { id: 'signs',   label: 'Signes',   color: WHEEL_T.violet },
-    { id: 'houses',  label: 'Maisons',  color: '#c8bfff' },
-    { id: 'aspects', label: 'Aspects',  color: WHEEL_T.aspTrine },
+const TABS: { id: Category; label: string; labelEn: string; color: string }[] = [
+    { id: 'planets', label: 'Planètes', labelEn: 'Planets', color: WHEEL_T.gold },
+    { id: 'signs',   label: 'Signes',   labelEn: 'Signs',   color: WHEEL_T.violet },
+    { id: 'houses',  label: 'Maisons',  labelEn: 'Houses',  color: '#c8bfff' },
+    { id: 'aspects', label: 'Aspects',  labelEn: 'Aspects', color: WHEEL_T.aspTrine },
 ];
 
 type Props = {
@@ -35,6 +36,8 @@ type Props = {
 
 export function WheelExplorer({ model, selected, onSelect, onShow }: Props) {
     const [tab, setTab] = useState<Category | null>('planets');
+    const { i18n } = useTranslation();
+    const fr = i18n.language?.startsWith('fr') ?? true;
 
     const selKind = selected?.kind;
     const selId = 'id' in selected ? selected.id : undefined;
@@ -97,7 +100,7 @@ export function WheelExplorer({ model, selected, onSelect, onShow }: Props) {
                             accessibilityState={{ selected: active }}
                         >
                             <View style={[s.swatch, { backgroundColor: t.color }]} />
-                            <Text style={[s.legText, active && s.legTextActive]}>{t.label}</Text>
+                            <Text style={[s.legText, active && s.legTextActive]}>{fr ? t.label : t.labelEn}</Text>
                         </Pressable>
                     );
                 })}
@@ -124,7 +127,7 @@ export function WheelExplorer({ model, selected, onSelect, onShow }: Props) {
 
             {tab === 'signs' && (
                 <View style={s.chips}>
-                    {SIGNS.map((sg) => {
+                    {signsFor(fr).map((sg) => {
                         const active = selKind === 'sign' && selId === sg.id;
                         const hasPlanets = model.planets.some((p) => p.sign.id === sg.id);
                         return (
@@ -184,14 +187,14 @@ export function WheelExplorer({ model, selected, onSelect, onShow }: Props) {
                                                     {a.aGlyph} {a.aName}   {a.bGlyph} {a.bName}
                                                 </Text>
                                                 <Text style={s.aspectSub}>
-                                                    {a.def.name} · orbe {a.orbActual}°
+                                                    {a.def.name} · {fr ? 'orbe' : 'orb'} {a.orbActual}°
                                                 </Text>
                                             </View>
                                             <View style={[s.aspectBar, { backgroundColor: a.def.color }]} />
                                         </View>
                                         {active && (
                                             <Text style={s.aspectDesc}>
-                                                {aspectPairText(a.a, a.b, a.def.id) ?? a.def.desc}
+                                                {aspectPairTextFor(a.a, a.b, a.def.id, fr) ?? a.def.desc}
                                             </Text>
                                         )}
                                     </Pressable>
@@ -199,7 +202,7 @@ export function WheelExplorer({ model, selected, onSelect, onShow }: Props) {
                             })
                     ) : (
                         <View style={s.chip}>
-                            <Text style={s.chipText}>Aucun aspect majeur</Text>
+                            <Text style={s.chipText}>{fr ? 'Aucun aspect majeur' : 'No major aspect'}</Text>
                         </View>
                     )}
                 </View>

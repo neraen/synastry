@@ -8,11 +8,13 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import { fonts } from '@/theme';
-import { SIGNS, ELEMENT_COLOR, WHEEL_T } from './astro-content';
+import { ELEMENT_COLOR, WHEEL_T } from './astro-content';
 import { SignGlyphIcon } from './sign-glyphs';
-import { PLANET_IN_SIGN } from './planet-in-sign';
-import { PLANET_IN_HOUSE } from './planet-in-house';
+import {
+    signsFor, planetInSign, planetInHouse, elementLabel, modalityLabel, rulerLabel,
+} from './wheel-i18n';
 import { formatPos, lonToSign, type Selection, type WheelModel } from './wheel-model';
 
 const Pill = ({ children, borderColor }: { children: React.ReactNode; borderColor?: string }) => (
@@ -41,27 +43,32 @@ type Props = {
 };
 
 export function WheelInfoPanel({ model, selected, onSelect }: Props) {
+    const { i18n } = useTranslation();
+    const fr = i18n.language?.startsWith('fr') ?? true;
+
     /* Défaut / résumé du thème */
     if (!selected || selected.kind === 'chart') {
         const sun = model.planets.find((p) => p.key === 'Sun');
         const moon = model.planets.find((p) => p.key === 'Moon');
-        const ascSign = lonToSign(model.ascLon).sign;
+        const ascSign = lonToSign(model.ascLon, fr).sign;
         return (
             <View style={s.info}>
-                <Text style={s.kicker}>Explore</Text>
-                <Text style={s.title}>Touche un élément</Text>
+                <Text style={s.kicker}>{fr ? 'Explore' : 'Explore'}</Text>
+                <Text style={s.title}>{fr ? 'Touche un élément' : 'Tap an element'}</Text>
                 <Text style={s.sub}>
-                    Planètes, signes, maisons ou lignes d’aspect : touche pour voir le détail.
+                    {fr
+                        ? 'Planètes, signes, maisons ou lignes d’aspect : touche pour voir le détail.'
+                        : 'Planets, signs, houses or aspect lines: tap to see the details.'}
                 </Text>
                 <View style={s.pillRow}>
                     {sun && (
                         <Pressable style={s.pill} onPress={() => onSelect({ kind: 'planet', id: 'Sun' })}>
-                            <Text style={s.pillText}>☉ Soleil · <Text style={s.pillStrong}>{sun.sign.name}</Text></Text>
+                            <Text style={s.pillText}>☉ {fr ? 'Soleil' : 'Sun'} · <Text style={s.pillStrong}>{sun.sign.name}</Text></Text>
                         </Pressable>
                     )}
                     {moon && (
                         <Pressable style={s.pill} onPress={() => onSelect({ kind: 'planet', id: 'Moon' })}>
-                            <Text style={s.pillText}>☽ Lune · <Text style={s.pillStrong}>{moon.sign.name}</Text></Text>
+                            <Text style={s.pillText}>☽ {fr ? 'Lune' : 'Moon'} · <Text style={s.pillStrong}>{moon.sign.name}</Text></Text>
                         </Pressable>
                     )}
                     <Pressable style={s.pill} onPress={() => onSelect({ kind: 'planet', id: 'Ascendant' })}>
@@ -91,22 +98,24 @@ export function WheelInfoPanel({ model, selected, onSelect }: Props) {
                         </Text>
                     </View>
                     <View style={s.meta}>
-                        <Text style={s.kicker}>{isAsc ? 'Angle' : p.isPoint ? 'Point' : 'Planète'}</Text>
+                        <Text style={s.kicker}>{isAsc ? 'Angle' : p.isPoint ? 'Point' : fr ? 'Planète' : 'Planet'}</Text>
                         <Text style={s.title}>{p.name}</Text>
                         <Text style={s.sub}>
-                            {formatPos(p.lon)} · {isAsc ? 'Pointe de la maison I' : `Maison ${house.roman}`}
+                            {formatPos(p.lon, fr)} · {isAsc
+                                ? (fr ? 'Pointe de la maison I' : 'Cusp of the 1st house')
+                                : `${fr ? 'Maison' : 'House'} ${house.roman}`}
                         </Text>
                     </View>
                 </View>
                 <Text style={s.body}>{p.desc}</Text>
                 <Text style={s.bodyDetail}>
-                    <Text style={s.bodyStrong}>En {p.sign.name} : </Text>
-                    {PLANET_IN_SIGN[p.key]?.[p.sign.id] ?? p.sign.desc}
+                    <Text style={s.bodyStrong}>{fr ? `En ${p.sign.name} : ` : `In ${p.sign.name}: `}</Text>
+                    {planetInSign(p.key, p.sign.id, fr) ?? p.sign.desc}
                 </Text>
                 {!isAsc && (
                     <Text style={s.bodyDetail}>
-                        <Text style={s.bodyStrong}>Maison {house.roman} : </Text>
-                        {PLANET_IN_HOUSE[p.key]?.[p.houseNum] ?? house.desc}
+                        <Text style={s.bodyStrong}>{fr ? `Maison ${house.roman} : ` : `House ${house.roman}: `}</Text>
+                        {planetInHouse(p.key, p.houseNum, fr) ?? house.desc}
                     </Text>
                 )}
                 {myAspects.length > 0 && (
@@ -134,7 +143,7 @@ export function WheelInfoPanel({ model, selected, onSelect }: Props) {
 
     /* Signe */
     if (selected.kind === 'sign') {
-        const sg = SIGNS.find((x) => x.id === selected.id);
+        const sg = signsFor(fr).find((x) => x.id === selected.id);
         if (!sg) return null;
         const planetsInSign = model.planets.filter((p) => p.sign.id === sg.id);
         return (
@@ -144,9 +153,11 @@ export function WheelInfoPanel({ model, selected, onSelect }: Props) {
                         <SignGlyphIcon id={sg.id} size={26} color={ELEMENT_COLOR[sg.element]} />
                     </View>
                     <View style={s.meta}>
-                        <Text style={s.kicker}>Signe</Text>
+                        <Text style={s.kicker}>{fr ? 'Signe' : 'Sign'}</Text>
                         <Text style={s.title}>{sg.name}</Text>
-                        <Text style={s.sub}>{sg.element} · {sg.modality} · Régi par {sg.ruler}</Text>
+                        <Text style={s.sub}>
+                            {elementLabel(sg.element, fr)} · {modalityLabel(sg.modality, fr)} · {fr ? 'Régi par' : 'Ruled by'} {rulerLabel(sg.ruler, fr)}
+                        </Text>
                     </View>
                 </View>
                 <Text style={s.body}>{sg.desc}</Text>
@@ -161,7 +172,7 @@ export function WheelInfoPanel({ model, selected, onSelect }: Props) {
                             />
                         ))
                     ) : (
-                        <Pill>Aucune planète personnelle</Pill>
+                        <Pill>{fr ? 'Aucune planète personnelle' : 'No personal planet'}</Pill>
                     )}
                 </View>
             </View>
@@ -173,7 +184,7 @@ export function WheelInfoPanel({ model, selected, onSelect }: Props) {
         const h = model.houses.find((x) => x.num === selected.id);
         if (!h) return null;
         const planetsHere = model.planets.filter((p) => p.houseNum === h.num);
-        const cuspSign = lonToSign(h.cusp);
+        const cuspSign = lonToSign(h.cusp, fr);
         return (
             <View style={s.info}>
                 <View style={s.head}>
@@ -181,9 +192,11 @@ export function WheelInfoPanel({ model, selected, onSelect }: Props) {
                         <Text style={[s.glyphTxt, s.glyphRoman]}>{h.roman}</Text>
                     </View>
                     <View style={s.meta}>
-                        <Text style={s.kicker}>Maison</Text>
-                        <Text style={s.title}>Maison {h.num}</Text>
-                        <Text style={s.sub}>Cuspide en {cuspSign.sign.name} {Math.floor(cuspSign.degInSign)}°</Text>
+                        <Text style={s.kicker}>{fr ? 'Maison' : 'House'}</Text>
+                        <Text style={s.title}>{fr ? 'Maison' : 'House'} {h.num}</Text>
+                        <Text style={s.sub}>
+                            {fr ? 'Cuspide en' : 'Cusp in'} {cuspSign.sign.name} {Math.floor(cuspSign.degInSign)}°
+                        </Text>
                     </View>
                 </View>
                 <Text style={s.body}>{h.desc}</Text>
