@@ -1,0 +1,11 @@
+framework:
+    rate_limiter:
+        # 5 échecs de connexion par adresse e-mail sur 15 minutes glissantes.
+        # Clé = e-mail seul : voir App\Security\EmailLoginRateLimiter.
+        # Pas de verrou (lock_factory: null) : sous forte concurrence le
+        # compteur peut laisser passer une tentative de trop, ce qui suffit ici.
+        login_per_email:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+            lock_factory: null

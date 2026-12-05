@@ -199,7 +199,7 @@ class ActuPersonalizer
             default                      => "Ça touche ta maison {$roman}",
         };
 
-        $hook = $domain !== '' ? "{$lead} — {$domain}." : "{$lead}.";
+        $hook = $domain !== '' ? "{$lead} : {$domain}." : "{$lead}.";
 
         // Second sentence: what it concretely does for you, in plain language
         // (no technical "ça touche ton X natal"). A natal hit just makes it personal.
@@ -228,7 +228,7 @@ class ActuPersonalizer
         }
 
         return match ($event->type) {
-            SkyEvent::TYPE_FULL_MOON     => "Quelque chose arrive à maturité ici — c'est le moment d'y voir clair.",
+            SkyEvent::TYPE_FULL_MOON     => "Quelque chose arrive à maturité ici, c'est le moment d'y voir clair.",
             SkyEvent::TYPE_LUNAR_ECLIPSE => 'Un tournant émotionnel qui peut clore un chapitre.',
             SkyEvent::TYPE_NEW_MOON      => 'Une bonne fenêtre pour amorcer quelque chose de neuf.',
             SkyEvent::TYPE_SOLAR_ECLIPSE => "Un nouveau départ s'impose, parfois plus vite que prévu.",

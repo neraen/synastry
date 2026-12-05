@@ -40,7 +40,7 @@ class AstroNotificationEngine
     private const DAILY_REMINDER_TEMPLATES = [
         'Ton ciel du jour t\'attend ✨',
         'Un check astro avant de démarrer ?',
-        'On a regardé ton ciel — viens voir',
+        'On a regardé ton ciel, viens voir',
         'Nouvelle journée, nouveaux transits',
         'Ton horoscope du jour est prêt',
     ];
@@ -289,7 +289,7 @@ class AstroNotificationEngine
         };
 
         // Body: prefer the cached collective headline; otherwise a light fallback.
-        $body = $e->getTitle() ?: "C'est {$when} — viens voir ce que ça raconte.";
+        $body = $e->getTitle() ?: "C'est {$when}, viens voir ce que ça raconte.";
         if ($isToday && in_array($e->getType(), ['lunation_full', 'lunation_new', 'eclipse_solar', 'eclipse_lunar'], true)) {
             $body = ($e->getTitle() ? $e->getTitle() . ' ' : '') . 'Temps fort ce soir.';
         }
@@ -636,10 +636,10 @@ class AstroNotificationEngine
         $day   = (int) $date->format('d');
 
         $events = [
-            [3,  20, 'equinox_spring', 'Équinoxe de printemps — le Soleil entre en Bélier'],
-            [6,  21, 'solstice_summer', 'Solstice d\'été — le Soleil entre en Cancer'],
-            [9,  22, 'equinox_autumn', 'Équinoxe d\'automne — le Soleil entre en Balance'],
-            [12, 21, 'solstice_winter', 'Solstice d\'hiver — le Soleil entre en Capricorne'],
+            [3,  20, 'equinox_spring', 'Équinoxe de printemps : le Soleil entre en Bélier'],
+            [6,  21, 'solstice_summer', 'Solstice d\'été : le Soleil entre en Cancer'],
+            [9,  22, 'equinox_autumn', 'Équinoxe d\'automne : le Soleil entre en Balance'],
+            [12, 21, 'solstice_winter', 'Solstice d\'hiver : le Soleil entre en Capricorne'],
         ];
 
         foreach ($events as [$m, $d, $type, $desc]) {
