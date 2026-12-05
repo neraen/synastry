@@ -345,6 +345,21 @@ class AstrologyController extends AbstractController
             'birthDate' => $birthDate,
         ];
 
+        // Free users: 1 compatibility analysis (same rule as /synastry). The app
+        // already shows the Premium button when it gets free_limit_reached.
+        if (!$user->isPremium()) {
+            $existingCount = $this->synastryHistoryRepository->countByUser($user);
+            if ($existingCount >= 1) {
+                return $this->json([
+                    'error' => 'free_limit_reached',
+                    'message' => $locale === 'en'
+                        ? 'You have used your free analysis. Upgrade to Premium for unlimited analyses.'
+                        : 'Vous avez utilisé votre analyse gratuite. Passez en Premium pour des analyses illimitées.',
+                    'analyses_count' => $existingCount,
+                ], Response::HTTP_FORBIDDEN);
+            }
+        }
+
         // Optional partner gender (older app builds don't send it; invalid values ignored)
         $partnerGender = in_array($data['partnerGender'] ?? null, ['female', 'male'], true)
             ? $data['partnerGender']
